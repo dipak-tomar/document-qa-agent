@@ -75,8 +75,12 @@ Three implementations behind one `Embedder` protocol:
 | `fastembed` | BAAI/bge-small-en-v1.5 (384 dims) on ONNX Runtime | free, local, CPU-only, small (~70 MB), good quality for its size. The Docker image bakes it in. |
 | `openai` | text-embedding-3-small | hosted option; not run in this project. |
 
+(Embeddings stay local even when the LLM is hosted: OpenRouter is used for chat models only.)
+
 The eval runs both `hash` and `fastembed` so the difference between lexical and semantic
-retrieval is measured, not assumed (see RESULTS: paraphrased questions are where they differ).
+retrieval is measured, not assumed. Measured: hit@1 0.65 → 0.80 and hit@5 0.85 → 1.00. I expected
+the gain to come from the paraphrased questions; on this set it did not (4/6 → 5/6 paraphrased,
+8/12 → 10/12 lexical), and six paraphrased questions are too few to conclude anything.
 
 ### 2.4 Vector store (`store/`)
 
@@ -117,6 +121,13 @@ on top (reworded search, full-page read).
 that the server assigned to passages it actually showed the model; `validate` drops any other
 id. A wrong citation is still possible (citing a real but irrelevant passage); an invented
 page is not.
+
+**Tool names:** tools are bound from explicit OpenAI-format specs (`tool_specs()`), not by
+passing the Pydantic classes. Passing the classes names the tools after the classes
+(`SearchDocumentsArgs`), which silently broke every real tool call: the model called
+`SearchDocumentsArgs`, the dispatcher only knew `search_documents`, and returned "unknown tool".
+The unit tests passed because my scripted fake model used the names I intended. The first eval
+run against a real model showed it in the tool log. There is now a regression test.
 
 **Offline mode:** `OfflineChatModel` never calls tools, and the answer comes from
 `ExtractiveAnswerer` (the evidence sentence with the highest word overlap with the question,
@@ -251,6 +262,8 @@ results upwards. Latency numbers come from a laptop.
 - OCR quality is the weakest link for scanned documents, especially tables.
 - No hybrid (keyword + vector) search or reranker; both are obvious next steps.
 - No multi-tenancy, rate limiting, or background ingestion queue.
-- Hosted LLM providers are implemented but were not run.
-- The local LLM measured here is a 3B-parameter model on CPU; it is slow and makes mistakes a
-  larger model would not.
+- Only one hosted model was measured (`openai/gpt-4o-mini` via OpenRouter). The direct OpenAI and
+  Anthropic providers are implemented but were not run. The local Ollama path works but a full
+  eval with it was not completed (CPU inference in Docker is slow).
+- The golden set is too easy for gpt-4o-mini (100% on every metric), so it cannot rank stronger
+  configurations.

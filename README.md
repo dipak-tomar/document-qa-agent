@@ -16,7 +16,8 @@ number in them is invented.
 - **Strands Agents**: a separate "document brief" agent (model-driven loop, structured output).
 - **Evals**: versioned golden set (23 questions, 2 invoices), retrieval + answer + extraction metrics.
 - **Runs without any API key**: an offline mode (extractive answerer) powers tests, CI and a baseline eval.
-  A local LLM via Ollama (free) or OpenAI / Anthropic can be switched in with one env var.
+  An LLM is one env var away: OpenRouter (measured with `openai/gpt-4o-mini`), a local model via
+  Ollama, or OpenAI / Anthropic directly.
 
 Measured results are in [`eval/RESULTS.md`](eval/RESULTS.md). The design rationale and
 trade-offs are in [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
@@ -37,7 +38,7 @@ trade-offs are in [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
                                   Postgres 16 + pgvector (documents, pages, chunks + HNSW index)
                                   or an in-memory store for tests
 
-  LLM provider (DOCAGENT_LLM_PROVIDER): offline (no LLM) | ollama (local) | openai | anthropic
+  LLM provider (DOCAGENT_LLM_PROVIDER): offline (no LLM) | openrouter | ollama (local) | openai | anthropic
 ```
 
 The Q&A graph:
@@ -87,7 +88,7 @@ the OCR tests are skipped (they run in Docker and CI).
 
 ```bash
 uv sync                       # install
-make test                     # 40 tests; pgvector/OCR ones skip if not available
+make test                     # 41 tests; pgvector/OCR ones skip if not available
 cp .env.example .env          # optional; defaults work without it
 ```
 
@@ -117,12 +118,24 @@ curl -s -X POST localhost:8000/documents/<doc_id>/invoice
 make up-ollama && make pull-model     # qwen2.5:3b, ~1.9 GB
 ```
 
-Note: inside Docker on macOS, Ollama runs on CPU only (no Apple GPU access), so answers take
-on the order of a minute each with this setup. See `eval/RESULTS.md` for measured latencies.
+Note: inside Docker on macOS, Ollama runs on CPU only (no Apple GPU access). With this setup each
+LLM call took roughly 15-45 s during development, and a full eval with it was not completed.
 
-**With a hosted LLM:** set `DOCAGENT_LLM_PROVIDER=openai` (or `anthropic`) and
-`OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`) in your shell or `.env`, then `make up`.
-(This path is implemented but was not run for this project; see "What was verified".)
+**With a hosted LLM via OpenRouter** (what the measured LLM results use): put
+`OPENROUTER_API_KEY=...` in `.env` (gitignored and excluded from the Docker build context; docker
+compose passes it to the container at run time), then
+
+```bash
+GIT_COMMIT=$(git rev-parse --short HEAD) DOCAGENT_LLM_PROVIDER=openrouter docker compose up -d --build
+```
+
+The default model is `openai/gpt-4o-mini`; override with `DOCAGENT_LLM_MODEL`. OpenRouter speaks the
+OpenAI API, so this uses the OpenAI client with `DOCAGENT_OPENROUTER_BASE_URL`
+(default `https://openrouter.ai/api/v1`). `scripts/openrouter_usage.py` prints the key's spend so
+far (never the key), which is how the costs in `eval/RESULTS.md` were measured.
+
+**OpenAI or Anthropic directly:** `DOCAGENT_LLM_PROVIDER=openai` (or `anthropic`) with
+`OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`). Implemented, but not run for this project.
 
 ### API
 
@@ -161,8 +174,10 @@ been pushed).
 
 | Variable | Default | Notes |
 |---|---|---|
-| `DOCAGENT_LLM_PROVIDER` | `offline` | `offline`, `ollama`, `openai`, `anthropic` |
-| `DOCAGENT_LLM_MODEL` | provider default | `qwen2.5:3b`, `gpt-4o-mini`, `claude-haiku-5-5` |
+| `DOCAGENT_LLM_PROVIDER` | `offline` | `offline`, `openrouter`, `ollama`, `openai`, `anthropic` |
+| `DOCAGENT_LLM_MODEL` | provider default | `openai/gpt-4o-mini` (openrouter), `qwen2.5:3b`, `gpt-4o-mini`, `claude-haiku-5-5` |
+| `OPENROUTER_API_KEY` | unset | needed for `openrouter`; read from env or `.env` |
+| `DOCAGENT_OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | |
 | `DOCAGENT_EMBEDDING_PROVIDER` | `hash` | `hash`, `fastembed`, `openai` (compose uses `fastembed`) |
 | `DOCAGENT_STORE` | `memory` | `memory`, `pgvector` (compose uses `pgvector`) |
 | `DOCAGENT_DATABASE_URL` | local compose DB | |
@@ -183,16 +198,19 @@ Manager + ECR. It passes `terraform validate` but has **not** been applied. See
 ## What was verified, and what was not
 
 Verified locally on 2026-12-16 (macOS, Docker Desktop):
-- `ruff` clean; the test suite passes on the host (Tesseract and pgvector tests skipped there) and
-  fully inside the API container against pgvector with Tesseract installed.
-- The Docker stack starts; upload (including OCR of the scanned invoice), `/ask` and `/invoice`
-  were exercised over HTTP.
-- Eval runs recorded in `eval/reports/` and summarised in `eval/RESULTS.md`.
+- `ruff` clean; 41 tests: 39 pass on the host with 2 skipped (no Tesseract / no test DB there), and
+  all 41 pass inside the API container against pgvector with Tesseract installed.
+- The Docker stack starts; upload (including OCR of the scanned invoice), `/ask`, `/invoice` and
+  `/brief` were exercised over HTTP.
+- Three eval configurations, recorded in `eval/reports/` and summarised in `eval/RESULTS.md`,
+  including `openai/gpt-4o-mini` via OpenRouter (total OpenRouter spend for the project: about
+  US$0.018, measured).
+- The Strands brief endpoint with gpt-4o-mini on two documents (checked by hand).
 - `actionlint` passes on the CI workflow; `terraform validate` passes.
 
 Not verified:
-- OpenAI and Anthropic providers (no API key was used). The code paths are the same LangChain
-  interfaces as the Ollama path, but they have not been run.
+- OpenAI and Anthropic providers called directly (no keys used). A full eval with the local
+  Ollama model (started, then stopped as too slow on CPU in Docker).
 - The GitHub Actions workflow on GitHub itself, and the AWS deployment.
 - Anything at scale: the golden set is 23 questions over 4 short synthetic documents.
 
