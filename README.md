@@ -1,4 +1,6 @@
-# Document Agent
+# Document Q&A Agent
+
+[![CI](https://github.com/dipak-tomar/document-qa-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/dipak-tomar/document-qa-agent/actions/workflows/ci.yml)
 
 A personal project: a service that ingests PDFs (including scanned ones), answers questions
 about them with citations to the source page, and extracts structured data from invoices.
@@ -19,8 +21,16 @@ number in them is invented.
   An LLM is one env var away: OpenRouter (measured with `openai/gpt-4o-mini`), a local model via
   Ollama, or OpenAI / Anthropic directly.
 
-Measured results are in [`eval/RESULTS.md`](eval/RESULTS.md). The design rationale and
-trade-offs are in [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
+## Results at a glance
+
+On the project's own golden set (23 questions over 4 short synthetic PDFs), with
+`openai/gpt-4o-mini` via OpenRouter the agent answered 20/20 answerable questions, each citing an
+expected source page, and declined 3/3 unanswerable ones. A no-LLM extractive baseline with the
+same retrieval answered 13/20 and declined 1/3. A full LLM eval run cost US$0.008. The set is
+small and too easy for gpt-4o-mini (100% is a ceiling, not proof of perfection); the details and
+caveats are in [`eval/RESULTS.md`](eval/RESULTS.md).
+
+The design rationale and trade-offs are in [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
 
 ## Architecture
 
@@ -167,8 +177,7 @@ The test suite needs no LLM: the tool-calling paths are driven by scripted fake 
 
 CI (`.github/workflows/ci.yml`) runs lint, the full test suite against a pgvector service
 container with Tesseract installed, the offline eval (uploaded as an artifact), and a Docker
-build + health-check smoke test. It has not been run on GitHub yet (the repository has not
-been pushed).
+build + health-check smoke test, on every push to `main` and on pull requests.
 
 ## Configuration
 
@@ -216,4 +225,4 @@ Not verified:
 
 ## License
 
-No license file has been added yet; choosing one is left to the owner.
+No license has been chosen yet, so all rights are reserved by default.

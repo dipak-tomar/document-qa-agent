@@ -3,7 +3,8 @@
 Only numbers that were actually measured are listed here. Each row links to the full report
 (per-question answers, citations and tool calls). Golden set: `eval/golden/v1` (23 questions:
 20 answerable, 3 unanswerable; 2 invoices with 8 checked fields each). All runs: code at commit
-`e8ed4ee`, 2026-12-16, inside the project's Docker image on a MacBook (Apple M1 Pro, Docker
+`1711832` (recorded as `e8ed4ee` in the generated reports, the same code before the history was
+rewritten for publishing), 2026-12-16, inside the project's Docker image on a MacBook (Apple M1 Pro, Docker
 Desktop), Postgres+pgvector or in-memory store as noted, Tesseract OCR available, top_k = 5.
 
 ## Summary
@@ -30,7 +31,7 @@ Measured as the change in the key's total usage reported by OpenRouter's `GET /a
 | **Total** | **0.0176** |
 
 Model: `openai/gpt-4o-mini` through OpenRouter (listed at US$0.15 per million input tokens and
-US$0.60 per million output tokens at the time of the run). Budget given by the owner: US$1.
+US$0.60 per million output tokens at the time of the run). Budget for the project: US$1.
 
 ## What the numbers say (and do not say)
 
@@ -68,10 +69,10 @@ number. Two samples, so this is a functional check, not a quality measurement.
 - **Eval run 1 with gpt-4o-mini** (kept in `reports/superseded/`): its scores were identical to run 2,
   but it exposed a bug: the tools were bound under their Pydantic class names
   (`SearchDocumentsArgs`), so every extra tool call the model made returned "unknown tool". The
-  unit tests passed because the scripted fake model used the intended names. Fixed in `e8ed4ee`
+  unit tests passed because the scripted fake model used the intended names. Fixed in `1711832`
   with a regression test; run 2 is the valid one.
-- **Local Ollama (`qwen2.5:3b`, CPU inside Docker):** a full eval was started and stopped at the
-  owner's request before it finished, so no scores are reported for it. What it did show during
+- **Local Ollama (`qwen2.5:3b`, CPU inside Docker):** a full eval was started and stopped before it
+  finished (too slow on CPU), so no scores are reported for it. What it did show during
   development: generation ran at roughly 2-7 tokens/s on CPU in Docker (roughly 15-45 s per LLM call),
   and the model omitted the optional `source_ids` field until it was made required in the schema
   (see WALKTHROUGH 2.6).
