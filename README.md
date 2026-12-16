@@ -1,7 +1,5 @@
 # Document Q&A Agent
 
-[![CI](https://github.com/dipak-tomar/document-qa-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/dipak-tomar/document-qa-agent/actions/workflows/ci.yml)
-
 A personal project: a service that ingests PDFs (including scanned ones), answers questions
 about them with citations to the source page, and extracts structured data from invoices.
 Built with Python, FastAPI, LangGraph, Postgres + pgvector, and a small Strands Agents
