@@ -42,7 +42,15 @@ variable "task_memory" {
 }
 
 variable "allowed_cidr" {
-  description = "Who may reach the load balancer. Restrict this; the default is open."
+  description = "CIDR range allowed to reach the load balancer, e.g. your office or VPN range. No default on purpose."
   type        = string
-  default     = "0.0.0.0/0"
+  validation {
+    condition     = can(cidrhost(var.allowed_cidr, 0))
+    error_message = "allowed_cidr must be a valid CIDR block."
+  }
+}
+
+variable "certificate_arn" {
+  description = "ACM certificate ARN for the HTTPS listener (the API key travels in a header, so TLS is required)."
+  type        = string
 }

@@ -16,7 +16,13 @@ resource "aws_security_group" "alb" {
   name   = "${var.project}-alb"
   vpc_id = data.aws_vpc.default.id
   ingress {
-    from_port   = 80
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = [var.allowed_cidr]
+  }
+  ingress {
+    from_port   = 80 # only redirects to 443
     to_port     = 80
     protocol    = "tcp"
     cidr_blocks = [var.allowed_cidr]

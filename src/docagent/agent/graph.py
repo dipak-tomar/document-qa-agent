@@ -125,7 +125,7 @@ def build_graph(model: BaseChatModel, toolbox: Toolbox, answerer: Answerer, max_
         if draft is None:
             if state["attempts"] < MAX_ANSWER_ATTEMPTS:
                 return {}
-            return {"draft": AnswerDraft(answerable=False, answer=REFUSAL)}
+            return {"draft": AnswerDraft(answerable=False, answer=REFUSAL, source_ids=[])}
         known = state.get("evidence", {})
         valid = [s for s in dict.fromkeys(draft.source_ids) if s in known]
         warnings = []
@@ -140,7 +140,7 @@ def build_graph(model: BaseChatModel, toolbox: Toolbox, answerer: Answerer, max_
                     "feedback": f"an answerable answer must cite at least one of these source ids: {ids}",
                 }
             return {
-                "draft": AnswerDraft(answerable=False, answer=REFUSAL),
+                "draft": AnswerDraft(answerable=False, answer=REFUSAL, source_ids=[]),
                 "warnings": [*warnings, "refused: answer had no valid citation"],
             }
         return {"draft": draft.model_copy(update={"source_ids": valid}), "warnings": warnings}

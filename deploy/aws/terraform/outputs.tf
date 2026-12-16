@@ -1,5 +1,5 @@
 output "api_url" {
-  value = "http://${aws_lb.app.dns_name}"
+  value = "https://${aws_lb.app.dns_name}" # point a DNS name covered by the certificate at this
 }
 
 output "ecr_repository_url" {

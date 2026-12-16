@@ -25,8 +25,11 @@ class AnswerDraft(BaseModel):
 
     answerable: bool = Field(description="false if the sources do not contain the answer")
     answer: str = Field(description="A concise answer, or a one-sentence note on what is missing.")
+    # Required on purpose (no default): with an optional field, small models simply omit it,
+    # and an uncited answer is useless to us. Required fields are enforced by JSON-schema
+    # constrained decoding on providers that support it.
     source_ids: list[str] = Field(
-        default_factory=list, description="Ids of the sources that support the answer, e.g. ['S2']."
+        description="Ids of the sources that support the answer, e.g. ['S2']. Empty only if not answerable."
     )
 
     @field_validator("source_ids", mode="before")
@@ -91,5 +94,7 @@ class ExtractiveAnswerer:
                 if best is None or score > best[0]:
                     best = (score, sentence, ev.sid)
         if best is None or best[0] < self.min_overlap:
-            return AnswerDraft(answerable=False, answer="The documents do not appear to answer this.")
+            return AnswerDraft(
+                answerable=False, answer="The documents do not appear to answer this.", source_ids=[]
+            )
         return AnswerDraft(answerable=True, answer=best[1], source_ids=[best[2]])
