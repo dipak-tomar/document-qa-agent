@@ -22,6 +22,7 @@ Extraction
 from __future__ import annotations
 
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -183,6 +184,8 @@ def summarise(results: list[QuestionResult], top_k: int) -> dict:
 
 
 def git_commit() -> str:
+    if os.environ.get("GIT_COMMIT", "unknown") != "unknown":  # set when running inside Docker
+        return os.environ["GIT_COMMIT"]
     try:
         return subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT, check=True

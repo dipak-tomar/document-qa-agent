@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 from strands import Agent, tool
+from strands.hooks import BeforeModelCallEvent
 from strands.models import Model
 
 from docagent.config import Settings
@@ -27,6 +28,7 @@ from docagent.llm import DEFAULT_MODELS
 from docagent.store.base import DocumentStore
 
 MAX_PAGE_CHARS = 4000
+MAX_MODEL_CALLS = 12  # hard cap on the model-driven loop; bounds cost and tokens per request
 
 
 class KeyFact(BaseModel):
@@ -49,6 +51,10 @@ Only state facts that appear in the pages you read, and give the page number for
 
 
 class BriefNotAvailable(RuntimeError):
+    pass
+
+
+class BriefFailed(RuntimeError):
     pass
 
 
@@ -108,8 +114,22 @@ def write_brief(store: DocumentStore, doc_id: str, model: Model) -> DocumentBrie
         system_prompt=SYSTEM_PROMPT,
         callback_handler=None,  # no streaming to stdout from inside an API server
     )
+
+    # The loop is model-driven, so put a hard ceiling on it: a model that keeps calling tools
+    # is cancelled at the next safe point instead of running (and billing) indefinitely.
+    model_calls = 0
+
+    def limit_model_calls(event: BeforeModelCallEvent) -> None:
+        nonlocal model_calls
+        model_calls += 1
+        if model_calls > MAX_MODEL_CALLS:
+            event.agent.cancel(message="model call budget exhausted")
+
+    agent.add_hook(limit_model_calls)
     result = agent("Write a brief of this document.", structured_output_model=DocumentBrief)
-    brief: DocumentBrief = result.structured_output
+    brief: DocumentBrief | None = getattr(result, "structured_output", None)
+    if brief is None:
+        raise BriefFailed(f"agent stopped without a brief (stop reason: {result.stop_reason})")
     # Same idea as the Q&A grounding check: page numbers are validated against the real document.
     num_pages = store.get_document(doc_id).num_pages
     brief.key_facts = [f for f in brief.key_facts if f.page <= num_pages]

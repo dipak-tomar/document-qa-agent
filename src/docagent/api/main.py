@@ -1,22 +1,24 @@
 """REST API.
 
-  GET  /health                          liveness + which providers are configured
+  GET  /health                          liveness + which providers are configured (no auth)
   POST /documents                       upload a PDF (multipart), returns the ingest result
   GET  /documents                       list ingested documents
   POST /ask                             question -> answer with page citations (LangGraph agent)
   POST /documents/{doc_id}/invoice      structured invoice extraction
   POST /documents/{doc_id}/brief        document brief (Strands agent; needs an LLM provider)
 
+All other endpoints require `X-API-Key` when DOCAGENT_API_KEY is set.
 Run: uv run uvicorn docagent.api.main:app --reload
 """
 
 from __future__ import annotations
 
 import logging
+import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
@@ -30,7 +32,13 @@ from docagent.extraction.invoice import (
 from docagent.ingest.pipeline import IngestResult
 from docagent.llm import OfflineChatModel
 from docagent.models import Answer, Document
-from docagent.review.brief import BriefNotAvailable, DocumentBrief, build_strands_model, write_brief
+from docagent.review.brief import (
+    BriefFailed,
+    BriefNotAvailable,
+    DocumentBrief,
+    build_strands_model,
+    write_brief,
+)
 from docagent.service import DocAgentService, DocumentNotFound
 
 log = logging.getLogger("docagent")
@@ -53,6 +61,19 @@ def get_service(request: Request) -> DocAgentService:
 
 
 Service = Annotated[DocAgentService, Depends(get_service)]
+
+
+def require_api_key(svc: Service, x_api_key: Annotated[str | None, Header()] = None) -> None:
+    """Simple shared-secret auth, enabled by setting DOCAGENT_API_KEY. It authenticates the
+    caller but does not separate tenants: every caller with the key sees every document."""
+    expected = svc.settings.api_key
+    if expected is None:
+        return
+    if x_api_key is None or not secrets.compare_digest(x_api_key, expected.get_secret_value()):
+        raise HTTPException(401, "missing or invalid X-API-Key header")
+
+
+router = APIRouter(dependencies=[Depends(require_api_key)])
 
 
 class AskRequest(BaseModel):
@@ -79,7 +100,7 @@ def health(svc: Service) -> HealthResponse:
     )
 
 
-@app.post("/documents", response_model=IngestResult, status_code=201)
+@router.post("/documents", response_model=IngestResult, status_code=201)
 async def upload_document(file: UploadFile, svc: Service) -> IngestResult:
     limit = svc.settings.max_upload_mb * 1024 * 1024
     data = await file.read(limit + 1)
@@ -94,12 +115,12 @@ async def upload_document(file: UploadFile, svc: Service) -> IngestResult:
         raise HTTPException(422, str(exc)) from exc
 
 
-@app.get("/documents", response_model=list[Document])
+@router.get("/documents", response_model=list[Document])
 def list_documents(svc: Service) -> list[Document]:
     return svc.list_documents()
 
 
-@app.post("/ask", response_model=Answer)
+@router.post("/ask", response_model=Answer)
 def ask(body: AskRequest, svc: Service) -> Answer:
     # Plain `def` endpoints run in FastAPI's threadpool, so the blocking LLM call is fine here.
     try:
@@ -108,7 +129,7 @@ def ask(body: AskRequest, svc: Service) -> Answer:
         raise HTTPException(404, f"unknown document {exc.args[0]}") from exc
 
 
-@app.post("/documents/{doc_id}/invoice", response_model=InvoiceExtraction)
+@router.post("/documents/{doc_id}/invoice", response_model=InvoiceExtraction)
 def extract_invoice_fields(doc_id: str, svc: Service) -> InvoiceExtraction:
     try:
         text = svc.document_text(doc_id)
@@ -123,7 +144,7 @@ def extract_invoice_fields(doc_id: str, svc: Service) -> InvoiceExtraction:
         raise HTTPException(502, f"extraction produced invalid output: {exc}") from exc
 
 
-@app.post("/documents/{doc_id}/brief", response_model=DocumentBrief)
+@router.post("/documents/{doc_id}/brief", response_model=DocumentBrief)
 def document_brief(doc_id: str, svc: Service) -> DocumentBrief:
     try:
         svc.get_document(doc_id)
@@ -132,4 +153,10 @@ def document_brief(doc_id: str, svc: Service) -> DocumentBrief:
         raise HTTPException(404, f"unknown document {doc_id}") from exc
     except BriefNotAvailable as exc:
         raise HTTPException(503, str(exc)) from exc
-    return write_brief(svc.store, doc_id, model)
+    try:
+        return write_brief(svc.store, doc_id, model)
+    except BriefFailed as exc:
+        raise HTTPException(502, str(exc)) from exc
+
+
+app.include_router(router)

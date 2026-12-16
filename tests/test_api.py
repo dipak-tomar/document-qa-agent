@@ -52,3 +52,16 @@ def test_brief_needs_an_llm(client):
     doc = client.get("/documents").json()[0]
     r = client.post(f"/documents/{doc['id']}/brief")
     assert r.status_code == 503 and "needs an LLM" in r.json()["detail"]
+
+
+def test_api_key_is_enforced_when_configured(service):
+    from pydantic import SecretStr
+
+    service.settings = service.settings.model_copy(update={"api_key": SecretStr("s3cret")})
+    app.state.service = service
+    with TestClient(app) as c:
+        assert c.get("/health").status_code == 200  # health stays open for load balancers
+        assert c.get("/documents").status_code == 401
+        assert c.get("/documents", headers={"X-API-Key": "wrong"}).status_code == 401
+        assert c.get("/documents", headers={"X-API-Key": "s3cret"}).status_code == 200
+    del app.state.service

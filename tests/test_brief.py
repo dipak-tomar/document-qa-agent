@@ -1,5 +1,7 @@
 """The Strands part, driven by a scripted model (no API key)."""
 
+import pytest
+
 from docagent.review.brief import write_brief
 from tests.fakes import ScriptedStrandsModel
 
@@ -39,3 +41,13 @@ def test_brief_tools_are_scoped_to_one_document(service):
     get_outline, read_page = make_tools(service.store, doc.id)
     assert "kestrel_k2_spec_sheet.pdf: 3 pages" in get_outline()
     assert "does not exist" in read_page(page=7)
+
+
+def test_brief_agent_loop_is_capped(service):
+    from docagent.review.brief import MAX_MODEL_CALLS, BriefFailed
+
+    doc = service.list_documents()[0]
+    endless = ScriptedStrandsModel([("tool", "get_outline", {})] * (MAX_MODEL_CALLS + 10))
+    with pytest.raises(BriefFailed):
+        write_brief(service.store, doc.id, endless)
+    assert len(endless.seen_tool_specs) <= MAX_MODEL_CALLS + 1

@@ -1,0 +1,51 @@
+# Local stack: Postgres + pgvector, the API, and (optional) a local LLM via Ollama.
+#   docker compose up --build                      # offline answerer, no LLM
+#   docker compose --profile ollama up --build     # plus a local Ollama server
+#   DOCAGENT_LLM_PROVIDER=ollama docker compose --profile ollama up --build
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: docagent
+      POSTGRES_PASSWORD: docagent   # local development only
+      POSTGRES_DB: docagent
+    ports:
+      - "5433:5432"   # 5433 on the host to avoid clashing with a locally installed Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docagent -d docagent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      DOCAGENT_STORE: pgvector
+      DOCAGENT_DATABASE_URL: postgresql://docagent:docagent@db:5432/docagent
+      DOCAGENT_EMBEDDING_PROVIDER: ${DOCAGENT_EMBEDDING_PROVIDER:-fastembed}
+      DOCAGENT_LLM_PROVIDER: ${DOCAGENT_LLM_PROVIDER:-offline}
+      DOCAGENT_LLM_MODEL: ${DOCAGENT_LLM_MODEL:-}
+      DOCAGENT_OLLAMA_BASE_URL: http://ollama:11434
+      # Passed through only if set in your shell / .env; never baked into the image.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  pgdata:
+  ollama:

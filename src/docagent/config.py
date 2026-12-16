@@ -9,6 +9,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProvider = Literal["offline", "ollama", "openai", "anthropic"]
@@ -47,6 +48,10 @@ class Settings(BaseSettings):
     top_k: int = 5
     max_agent_steps: int = 3  # tool-calling rounds the agent may take after the initial retrieval
     max_upload_mb: int = 20
+
+    # --- API -------------------------------------------------------------------------------
+    # If set, every endpoint except /health requires the header `X-API-Key: <value>`.
+    api_key: SecretStr | None = None
 
 
 @lru_cache
