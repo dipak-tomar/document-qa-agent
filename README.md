@@ -1,0 +1,201 @@
+# Document Agent
+
+A personal project: a service that ingests PDFs (including scanned ones), answers questions
+about them with citations to the source page, and extracts structured data from invoices.
+Built with Python, FastAPI, LangGraph, Postgres + pgvector, and a small Strands Agents
+component, with an evaluation harness, Docker, CI and (undeployed) AWS Terraform.
+
+All sample documents are synthetic (`scripts/make_samples.py`); every company, product and
+number in them is invented.
+
+- **Ingestion**: PDF text layer via pypdfium2; pages without text are rendered and OCR'd with Tesseract.
+- **RAG**: page-scoped chunks, local embeddings (fastembed / bge-small) in pgvector, HNSW cosine index.
+- **Agent**: LangGraph workflow: mandatory retrieval, a bounded tool-calling loop (`search_documents`,
+  `read_page`), a schema-validated answer, and a deterministic grounding check on citations.
+- **Extraction**: invoice fields into a Pydantic model, by LLM or by regex rules, plus arithmetic checks.
+- **Strands Agents**: a separate "document brief" agent (model-driven loop, structured output).
+- **Evals**: versioned golden set (23 questions, 2 invoices), retrieval + answer + extraction metrics.
+- **Runs without any API key**: an offline mode (extractive answerer) powers tests, CI and a baseline eval.
+  A local LLM via Ollama (free) or OpenAI / Anthropic can be switched in with one env var.
+
+Measured results are in [`eval/RESULTS.md`](eval/RESULTS.md). The design rationale and
+trade-offs are in [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
+
+## Architecture
+
+```
+                      ┌──────────────────────── FastAPI (src/docagent/api) ───────────────────────┐
+  POST /documents ───►│ ingest: pypdfium2 text ─► (no text? render + Tesseract OCR) ─► chunk/page │
+                      │         ─► embed (fastembed | hash | openai) ─► store                     │
+  POST /ask ─────────►│ LangGraph agent (src/docagent/agent/graph.py)                             │
+                      │   retrieve ─► agent ⇄ tools ─► respond ─► validate ─► answer + citations  │
+  POST /documents/{id}│                                                                           │
+       /invoice ─────►│ invoice extraction (LLM structured output | regex rules) + checks         │
+       /brief ───────►│ Strands agent: get_outline / read_page tools ─► DocumentBrief             │
+                      └───────────────────────────────────┬───────────────────────────────────────┘
+                                                          │
+                                  Postgres 16 + pgvector (documents, pages, chunks + HNSW index)
+                                  or an in-memory store for tests
+
+  LLM provider (DOCAGENT_LLM_PROVIDER): offline (no LLM) | ollama (local) | openai | anthropic
+```
+
+The Q&A graph:
+
+```
+START → retrieve → agent ──(tool calls, within budget)──► tools ──► agent
+                     │
+                     └──(done)──► respond ──► validate ──(ok)──► END
+                                     ▲            │
+                                     └──(retry once with feedback)
+```
+
+`retrieve` always runs one search, so a model that never calls tools still gets evidence. Every
+passage the model sees gets a short id (`S1`, `S2`, …); the model cites ids, and the server maps
+them to document and page. `validate` drops ids that were never shown and refuses an
+"answerable" answer that has no valid citation.
+
+## Repository layout
+
+```
+src/docagent/
+  config.py            all settings (env vars, prefix DOCAGENT_)
+  ingest/              pdf.py (text + OCR), chunking.py, pipeline.py
+  embeddings.py        hash | fastembed | openai
+  store/               base.py (interface), memory.py, pgvector.py
+  llm.py               provider factory + OfflineChatModel
+  agent/               tools.py, answerers.py, graph.py (LangGraph)
+  extraction/          invoice.py (schema, LLM + rule extractors, consistency checks)
+  review/brief.py      the Strands Agents part
+  service.py           wires everything; used by API, CLI and eval
+  api/main.py          FastAPI app
+  evaluation/harness.py
+  cli.py               docagent ingest | ask | eval
+eval/golden/v1/        versioned golden set (see eval/golden/README.md)
+eval/reports/          generated reports (JSON + Markdown)
+data/samples/          synthetic PDFs (generated)
+tests/                 pytest suite (no API key needed)
+deploy/aws/            Terraform for ECS Fargate + RDS + ALB (validated, never applied)
+docs/                  WALKTHROUGH.md (design decisions and trade-offs)
+```
+
+## Setup
+
+Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/), Docker (for Postgres, OCR, Ollama).
+Tesseract on the host is optional; without it, scanned pages are reported in `warnings` and
+the OCR tests are skipped (they run in Docker and CI).
+
+```bash
+uv sync                       # install
+make test                     # 40 tests; pgvector/OCR ones skip if not available
+cp .env.example .env          # optional; defaults work without it
+```
+
+## Run
+
+**Quickest (no Docker, no key):** in-memory store, lexical embeddings, extractive answerer.
+
+```bash
+uv run docagent ask "How many days of annual leave do full-time employees receive?"
+make run    # API on http://localhost:8000 (docs at /docs)
+```
+
+**Full stack in Docker** (Postgres + pgvector, fastembed embeddings, Tesseract OCR):
+
+```bash
+make up
+curl -F "file=@data/samples/invoice_INV-2042_scanned.pdf" localhost:8000/documents
+curl -F "file=@data/samples/halden_employee_handbook.pdf" localhost:8000/documents
+curl -s localhost:8000/ask -H 'content-type: application/json' \
+     -d '{"question": "How many vacation days can I carry over?"}'
+curl -s -X POST localhost:8000/documents/<doc_id>/invoice
+```
+
+**With a local LLM (free, via Ollama in Docker):**
+
+```bash
+make up-ollama && make pull-model     # qwen2.5:3b, ~1.9 GB
+```
+
+Note: inside Docker on macOS, Ollama runs on CPU only (no Apple GPU access), so answers take
+on the order of a minute each with this setup. See `eval/RESULTS.md` for measured latencies.
+
+**With a hosted LLM:** set `DOCAGENT_LLM_PROVIDER=openai` (or `anthropic`) and
+`OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`) in your shell or `.env`, then `make up`.
+(This path is implemented but was not run for this project; see "What was verified".)
+
+### API
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/health` | status, configured providers, document count (no auth) |
+| POST | `/documents` | multipart PDF upload; idempotent by SHA-256 |
+| GET | `/documents` | list documents (`ocr_pages` shows which pages were OCR'd) |
+| POST | `/ask` | `{"question": "...", "doc_ids": [optional]}` → answer, citations, tool calls, warnings |
+| POST | `/documents/{id}/invoice` | structured invoice fields + consistency warnings |
+| POST | `/documents/{id}/brief` | Strands agent brief (needs an LLM provider; 503 in offline mode) |
+
+If `DOCAGENT_API_KEY` is set, every endpoint except `/health` requires `X-API-Key`.
+
+## Test and evaluate
+
+```bash
+make lint
+make test
+DOCAGENT_TEST_DATABASE_URL=postgresql://docagent:docagent@localhost:5433/docagent_test make test   # + pgvector test
+make eval                                     # offline baseline on the host
+make eval-docker                              # inside the container: fastembed + pgvector + OCR
+DOCAGENT_LLM_PROVIDER=ollama make eval-docker # with the local LLM (slow on CPU)
+```
+
+Reports are written to `eval/reports/<golden>__<llm>__<embedding>.{json,md}`.
+The test suite needs no LLM: the tool-calling paths are driven by scripted fake models
+(`tests/fakes.py`), for both LangGraph and Strands.
+
+CI (`.github/workflows/ci.yml`) runs lint, the full test suite against a pgvector service
+container with Tesseract installed, the offline eval (uploaded as an artifact), and a Docker
+build + health-check smoke test. It has not been run on GitHub yet (the repository has not
+been pushed).
+
+## Configuration
+
+| Variable | Default | Notes |
+|---|---|---|
+| `DOCAGENT_LLM_PROVIDER` | `offline` | `offline`, `ollama`, `openai`, `anthropic` |
+| `DOCAGENT_LLM_MODEL` | provider default | `qwen2.5:3b`, `gpt-4o-mini`, `claude-haiku-5-5` |
+| `DOCAGENT_EMBEDDING_PROVIDER` | `hash` | `hash`, `fastembed`, `openai` (compose uses `fastembed`) |
+| `DOCAGENT_STORE` | `memory` | `memory`, `pgvector` (compose uses `pgvector`) |
+| `DOCAGENT_DATABASE_URL` | local compose DB | |
+| `DOCAGENT_TOP_K` | `5` | chunks per search |
+| `DOCAGENT_MAX_AGENT_STEPS` | `3` | tool-calling rounds after the initial retrieval |
+| `DOCAGENT_OCR_ENABLED` / `_DPI` / `_MAX_PAGES` | `true` / `200` / `30` | |
+| `DOCAGENT_API_KEY` | unset | enables `X-API-Key` auth |
+
+Changing the embedding model requires re-ingesting: the store records which embedder built it
+and refuses to mix vectors (`make db-reset`).
+
+## Deployment
+
+`deploy/aws/` contains Terraform for ECS Fargate + ALB (HTTPS) + RDS PostgreSQL + Secrets
+Manager + ECR. It passes `terraform validate` but has **not** been applied. See
+[`deploy/aws/README.md`](deploy/aws/README.md).
+
+## What was verified, and what was not
+
+Verified locally on 2026-12-16 (macOS, Docker Desktop):
+- `ruff` clean; the test suite passes on the host (Tesseract and pgvector tests skipped there) and
+  fully inside the API container against pgvector with Tesseract installed.
+- The Docker stack starts; upload (including OCR of the scanned invoice), `/ask` and `/invoice`
+  were exercised over HTTP.
+- Eval runs recorded in `eval/reports/` and summarised in `eval/RESULTS.md`.
+- `actionlint` passes on the CI workflow; `terraform validate` passes.
+
+Not verified:
+- OpenAI and Anthropic providers (no API key was used). The code paths are the same LangChain
+  interfaces as the Ollama path, but they have not been run.
+- The GitHub Actions workflow on GitHub itself, and the AWS deployment.
+- Anything at scale: the golden set is 23 questions over 4 short synthetic documents.
+
+## License
+
+No license file has been added yet; choosing one is left to the owner.
