@@ -1,0 +1,646 @@
+{
+  "meta": {
+    "golden_version": "v1",
+    "run_at": "2026-12-16T16:40:31+00:00",
+    "git_commit": "12a607e",
+    "llm_provider": "openrouter",
+    "llm_model": "openai/gpt-4o-mini",
+    "answerer": "LLMAnswerer",
+    "embedding": "fastembed:BAAI/bge-small-en-v1.5",
+    "store": "pgvector",
+    "top_k": 5,
+    "tesseract_available": true
+  },
+  "summary": {
+    "questions": 23,
+    "retrieval": {
+      "hit@1": 0.8,
+      "hit@5": 1.0,
+      "mrr": 0.883
+    },
+    "answers": {
+      "answer_accuracy": 1.0,
+      "fact_recall": 1.0,
+      "citation_accuracy": 1.0,
+      "refusal_accuracy": 1.0
+    },
+    "latency_s": {
+      "p50": 2.244,
+      "p95": 5.709
+    },
+    "by_tag": {
+      "lexical": {
+        "n": 12,
+        "accuracy": 1.0
+      },
+      "ocr": {
+        "n": 1,
+        "accuracy": 1.0
+      },
+      "paraphrase": {
+        "n": 6,
+        "accuracy": 1.0
+      },
+      "table": {
+        "n": 2,
+        "accuracy": 1.0
+      },
+      "unanswerable": {
+        "n": 3,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "extraction": {
+    "method": "llm",
+    "field_accuracy": 1.0,
+    "fields_total": 16,
+    "fields_correct": 16,
+    "documents": [
+      {
+        "doc": "invoice_INV-2041.pdf",
+        "fields": {
+          "vendor": {
+            "expected": "Brightline Office Supply",
+            "got": "Brightline Office Supply",
+            "ok": true
+          },
+          "invoice_number": {
+            "expected": "INV-2041",
+            "got": "INV-2041",
+            "ok": true
+          },
+          "invoice_date": {
+            "expected": "2026-03-14",
+            "got": "2026-03-14",
+            "ok": true
+          },
+          "due_date": {
+            "expected": "2026-04-13",
+            "got": "2026-04-13",
+            "ok": true
+          },
+          "subtotal": {
+            "expected": "2422.50",
+            "got": "2422.5",
+            "ok": true
+          },
+          "tax": {
+            "expected": "193.80",
+            "got": "193.8",
+            "ok": true
+          },
+          "total": {
+            "expected": "2616.30",
+            "got": "2616.3",
+            "ok": true
+          },
+          "line_item_count": {
+            "expected": 3,
+            "got": 3,
+            "ok": true
+          }
+        },
+        "error": null
+      },
+      {
+        "doc": "invoice_INV-2042_scanned.pdf",
+        "fields": {
+          "vendor": {
+            "expected": "Corvid Cloud Services",
+            "got": "Corvid Cloud Services",
+            "ok": true
+          },
+          "invoice_number": {
+            "expected": "INV-2042",
+            "got": "INV-2042",
+            "ok": true
+          },
+          "invoice_date": {
+            "expected": "2026-04-02",
+            "got": "2026-04-02",
+            "ok": true
+          },
+          "due_date": {
+            "expected": "2026-05-02",
+            "got": "2026-05-02",
+            "ok": true
+          },
+          "subtotal": {
+            "expected": "931.00",
+            "got": "931",
+            "ok": true
+          },
+          "tax": {
+            "expected": "0.00",
+            "got": "0",
+            "ok": true
+          },
+          "total": {
+            "expected": "931.00",
+            "got": "931",
+            "ok": true
+          },
+          "line_item_count": {
+            "expected": 3,
+            "got": 3,
+            "ok": true
+          }
+        },
+        "error": null
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "hb-01",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.448,
+      "answer": "Full-time employees receive 22 days of annual leave per calendar year.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('How many days of annual leave do full-time employees receive?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-02",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 1.858,
+      "answer": "You can roll over up to 5 unused vacation days into the next year, and they must be used by March 31, after which they expire.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('How many vacation days can I roll over into next year, and by when do I have to use them?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-03",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.138,
+      "answer": "A doctor's note is required after 3 consecutive days of sick leave.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents(\"When is a doctor's note required for sick leave?\")"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-04",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 3.231,
+      "answer": "Employees may work remotely for up to 3 days per week.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('How many days a week am I allowed to work from home?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-05",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.092,
+      "answer": "The monthly internet reimbursement for employees who work remotely at least one day per week is $45.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('How much is the monthly internet reimbursement?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-06",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.407,
+      "answer": "Expense claims must be submitted within 30 days of the purchase.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p4"
+      ],
+      "tool_calls": [
+        "search_documents('What is the deadline for submitting expense claims?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-07",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.276,
+      "answer": "The meal per diem for international travel is $110 per day.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p4"
+      ],
+      "tool_calls": [
+        "search_documents('How much can I spend on food per day when travelling abroad?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-08",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.572,
+      "answer": "Any single expense above $1,500 requires prior approval from the employee's manager.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p4"
+      ],
+      "tool_calls": [
+        "search_documents(\"Above what amount does a single expense need my manager's approval first?\")"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-09",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 1.771,
+      "answer": "The minimum password length is at least 14 characters long.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p5"
+      ],
+      "tool_calls": [
+        "search_documents('What is the minimum password length?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-10",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 5.754,
+      "answer": "You must report security incidents, including suspected phishing, to security@halden.example within 1 hour of discovery (S1).",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p5"
+      ],
+      "tool_calls": [
+        "search_documents('I think I clicked a phishing link. How soon do I have to tell someone, and who?')",
+        "ReadPageArgs('halden_employee_handbook.pdf', 5)",
+        "ReadPageArgs('halden_employee_handbook.pdf', 5)",
+        "ReadPageArgs('halden_employee_handbook.pdf', 5)"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-11",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.203,
+      "answer": "The company matches employee 401(k) contributions up to 4% of base salary.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p6"
+      ],
+      "tool_calls": [
+        "search_documents('What percentage does the company match on 401(k) contributions?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-12",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.413,
+      "answer": "Paid parental leave is 16 weeks for primary and secondary caregivers.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p6"
+      ],
+      "tool_calls": [
+        "search_documents('How long is paid parental leave?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-13",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.388,
+      "answer": "You need to be available for meetings during core hours, which are from 10:00 to 15:00 local time.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('During which hours do I need to be available for meetings?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-01",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 2,
+      "latency_s": 2.244,
+      "answer": "The Kestrel K2 can stay in the air for a maximum flight time of 41 minutes with the standard battery.",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('How long can the Kestrel K2 stay in the air on one battery?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-02",
+      "tags": [
+        "table",
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 3,
+      "latency_s": 2.062,
+      "answer": "The ingress protection rating of the Kestrel K2 is IP54.",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('What is the ingress protection rating of the Kestrel K2?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-03",
+      "tags": [
+        "table"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 3,
+      "latency_s": 2.234,
+      "answer": "The Kestrel K2 can operate in a temperature range of -10 to 45 degrees Celsius.",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('In what temperature range can the K2 operate?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-04",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 1.89,
+      "answer": "The battery should be replaced after 300 charge cycles.",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('After how many charge cycles should the battery be replaced?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-05",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 1.68,
+      "answer": "The K2 is covered by a 24-month limited warranty.",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('How long is the K2 warranty?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "inv-01",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 2,
+      "latency_s": 1.98,
+      "answer": "The total amount due on invoice INV-2041 is $2,616.30.",
+      "cited_pages": [
+        "invoice_INV-2041.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('What is the total amount due on invoice INV-2041?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "inv-02",
+      "tags": [
+        "ocr"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 2.191,
+      "answer": "Invoice INV-2042 was issued by Corvid Cloud Services, and the total due is $931.00.",
+      "cited_pages": [
+        "invoice_INV-2042_scanned.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('Which company issued invoice INV-2042, and what is its total?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "neg-01",
+      "tags": [
+        "unanswerable"
+      ],
+      "answerable_expected": false,
+      "answered": false,
+      "correct": true,
+      "fact_recall": null,
+      "citation_correct": null,
+      "retrieval_rank": null,
+      "latency_s": 5.709,
+      "answer": "The sources do not provide information about Halden Robotics' stock ticker symbol.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents(\"What is Halden Robotics' stock ticker symbol?\")",
+        "SearchDocumentsArgs('Halden Robotics stock symbol')",
+        "SearchDocumentsArgs('Halden Robotics stock ticker')",
+        "SearchDocumentsArgs('Halden Robotics ticker symbol')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "neg-02",
+      "tags": [
+        "unanswerable"
+      ],
+      "answerable_expected": false,
+      "answered": false,
+      "correct": true,
+      "fact_recall": null,
+      "citation_correct": null,
+      "retrieval_rank": null,
+      "latency_s": 5.518,
+      "answer": "The sources do not provide information about the Kestrel K2's maximum speed underwater.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents(\"What is the Kestrel K2's maximum speed underwater?\")",
+        "SearchDocumentsArgs('Kestrel K2 maximum underwater speed')",
+        "SearchDocumentsArgs('Kestrel K2 maximum speed underwater')",
+        "SearchDocumentsArgs('maximum speed of Kestrel K2 underwater')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "neg-03",
+      "tags": [
+        "unanswerable"
+      ],
+      "answerable_expected": false,
+      "answered": false,
+      "correct": true,
+      "fact_recall": null,
+      "citation_correct": null,
+      "retrieval_rank": null,
+      "latency_s": 4.676,
+      "answer": "The sources do not provide information about paid bereavement leave.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('How many days of paid bereavement leave do employees get?')",
+        "SearchDocumentsArgs('bereavement leave policy')",
+        "SearchDocumentsArgs('bereavement leave')",
+        "SearchDocumentsArgs('paid bereavement leave days')"
+      ],
+      "warnings": []
+    }
+  ]
+}

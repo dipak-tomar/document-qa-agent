@@ -7,6 +7,7 @@ So the model never writes a page number itself and cannot invent one.
 
 from __future__ import annotations
 
+from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import BaseModel, Field
 
 from docagent.embeddings import Embedder
@@ -41,6 +42,21 @@ class ReadPageArgs(BaseModel):
 
 
 TOOL_SCHEMAS = {"search_documents": SearchDocumentsArgs, "read_page": ReadPageArgs}
+
+
+def tool_specs() -> list[dict]:
+    """Tool definitions to bind to the chat model.
+
+    Built explicitly so the tool *name* the model sees is the key above. Binding the Pydantic
+    classes directly would name the tools after the classes ("SearchDocumentsArgs"), and the
+    model's calls would then not match our dispatcher. (The eval caught exactly that bug.)
+    """
+    specs = []
+    for name, schema in TOOL_SCHEMAS.items():
+        spec = convert_to_openai_tool(schema)
+        spec["function"]["name"] = name
+        specs.append(spec)
+    return specs
 
 
 class Toolbox:

@@ -33,7 +33,7 @@ from langgraph.graph.message import add_messages
 from pydantic import ValidationError
 
 from docagent.agent.answerers import AnswerDraft, Answerer
-from docagent.agent.tools import TOOL_SCHEMAS, Evidence, Toolbox
+from docagent.agent.tools import Evidence, Toolbox, tool_specs
 
 AGENT_PROMPT = """You are a research assistant for questions about the user's documents.
 A first search has already been run for you. Look at the results.
@@ -64,7 +64,7 @@ class AgentState(TypedDict, total=False):
 
 
 def build_graph(model: BaseChatModel, toolbox: Toolbox, answerer: Answerer, max_agent_steps: int = 3):
-    agent_model = model.bind_tools(list(TOOL_SCHEMAS.values()))
+    agent_model = model.bind_tools(tool_specs())
 
     def retrieve(state: AgentState) -> dict:
         args = {"query": state["question"]}

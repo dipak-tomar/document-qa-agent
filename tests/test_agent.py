@@ -128,3 +128,16 @@ def test_provider_errors_are_not_leaked(service):
 
 def test_answer_draft_normalises_source_ids():
     assert AnswerDraft(answerable=True, answer="x", source_ids="[S1], s2").source_ids == ["S1", "S2"]
+
+
+def test_tools_are_bound_under_the_names_the_dispatcher_expects():
+    # Regression: binding the Pydantic classes named the tools "SearchDocumentsArgs" etc.,
+    # so every real model tool call hit "unknown tool". Scripted fakes could not catch it.
+    from langchain_openai import ChatOpenAI
+
+    from docagent.agent.tools import TOOL_SCHEMAS, tool_specs
+
+    assert [s["function"]["name"] for s in tool_specs()] == list(TOOL_SCHEMAS)
+    bound = ChatOpenAI(model="gpt-4o-mini", api_key="not-used").bind_tools(tool_specs())
+    assert [t["function"]["name"] for t in bound.kwargs["tools"]] == list(TOOL_SCHEMAS)
+    assert "query" in tool_specs()[0]["function"]["parameters"]["properties"]
