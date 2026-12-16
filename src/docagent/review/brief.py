@@ -70,12 +70,26 @@ def build_strands_model(settings: Settings) -> Model:
         from strands.models.openai import OpenAIModel
 
         return OpenAIModel(model_id=model_id, params={"temperature": settings.llm_temperature})
+    if provider == "openrouter":
+        from strands.models.openai import OpenAIModel
+
+        if settings.openrouter_api_key is None:
+            raise BriefNotAvailable("DOCAGENT_LLM_PROVIDER=openrouter needs OPENROUTER_API_KEY")
+        return OpenAIModel(
+            client_args={
+                "api_key": settings.openrouter_api_key.get_secret_value(),
+                "base_url": settings.openrouter_base_url,
+            },
+            model_id=model_id,
+            params={"temperature": settings.llm_temperature},
+        )
     if provider == "anthropic":
         from strands.models.anthropic import AnthropicModel
 
         return AnthropicModel(model_id=model_id, max_tokens=2048)
     raise BriefNotAvailable(
-        "the document brief needs an LLM; set DOCAGENT_LLM_PROVIDER to ollama, openai or anthropic"
+        "the document brief needs an LLM; set DOCAGENT_LLM_PROVIDER to "
+        "ollama, openrouter, openai or anthropic"
     )
 
 

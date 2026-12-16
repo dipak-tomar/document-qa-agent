@@ -9,10 +9,10 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-LLMProvider = Literal["offline", "ollama", "openai", "anthropic"]
+LLMProvider = Literal["offline", "ollama", "openai", "anthropic", "openrouter"]
 EmbeddingProvider = Literal["hash", "fastembed", "openai"]
 StoreBackend = Literal["memory", "pgvector"]
 
@@ -26,7 +26,13 @@ class Settings(BaseSettings):
     llm_model: str = ""  # empty -> provider default, see docagent.llm.DEFAULT_MODELS
     llm_temperature: float = 0.0
     ollama_base_url: str = "http://localhost:11434"
-    # API keys are read by the provider SDKs from OPENAI_API_KEY / ANTHROPIC_API_KEY.
+    # OpenRouter exposes many models behind one OpenAI-compatible API; we talk to it with the
+    # OpenAI client and a different base URL.
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_api_key: SecretStr | None = Field(
+        None, validation_alias=AliasChoices("OPENROUTER_API_KEY", "DOCAGENT_OPENROUTER_API_KEY")
+    )
+    # OpenAI / Anthropic keys are read by their SDKs from OPENAI_API_KEY / ANTHROPIC_API_KEY.
 
     # --- Embeddings ------------------------------------------------------------------------
     # "hash" is a dependency-free lexical embedding (fast, deterministic, good for tests).

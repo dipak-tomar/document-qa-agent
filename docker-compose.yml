@@ -32,6 +32,7 @@ services:
       # Passed through only if set in your shell / .env; never baked into the image.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       DOCAGENT_API_KEY: ${DOCAGENT_API_KEY:-}   # empty = auth disabled (local dev)
       GIT_COMMIT: ${GIT_COMMIT:-unknown}
     ports:

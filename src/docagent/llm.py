@@ -15,6 +15,7 @@ DEFAULT_MODELS = {
     "ollama": "qwen2.5:3b",
     "openai": "gpt-4o-mini",
     "anthropic": "claude-haiku-5-5",
+    "openrouter": "openai/gpt-4o-mini",
 }
 
 
@@ -53,6 +54,19 @@ def get_chat_model(settings: Settings) -> BaseChatModel:
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI(model=model, temperature=settings.llm_temperature, timeout=60, max_retries=2)
+    if provider == "openrouter":
+        from langchain_openai import ChatOpenAI
+
+        if settings.openrouter_api_key is None:
+            raise ValueError("DOCAGENT_LLM_PROVIDER=openrouter needs OPENROUTER_API_KEY")
+        return ChatOpenAI(
+            model=model,
+            base_url=settings.openrouter_base_url,
+            api_key=settings.openrouter_api_key,
+            temperature=settings.llm_temperature,
+            timeout=60,
+            max_retries=2,
+        )
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic
 
