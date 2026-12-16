@@ -10,7 +10,8 @@ services:
       POSTGRES_PASSWORD: docagent   # local development only
       POSTGRES_DB: docagent
     ports:
-      - "5433:5432"   # 5433 on the host to avoid clashing with a locally installed Postgres
+      # loopback only; 5433 on the host to avoid clashing with a locally installed Postgres
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -31,9 +32,10 @@ services:
       # Passed through only if set in your shell / .env; never baked into the image.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DOCAGENT_API_KEY: ${DOCAGENT_API_KEY:-}   # empty = auth disabled (local dev)
       GIT_COMMIT: ${GIT_COMMIT:-unknown}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -42,7 +44,7 @@ services:
     image: ollama/ollama:latest
     profiles: ["ollama"]
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
       - ollama:/root/.ollama
 

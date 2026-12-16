@@ -65,3 +65,10 @@ def test_api_key_is_enforced_when_configured(service):
         assert c.get("/documents", headers={"X-API-Key": "wrong"}).status_code == 401
         assert c.get("/documents", headers={"X-API-Key": "s3cret"}).status_code == 200
     del app.state.service
+
+
+def test_empty_api_key_setting_disables_auth_instead_of_accepting_empty_key():
+    from tests.conftest import offline_settings
+
+    assert offline_settings(api_key="").api_key is None
+    assert offline_settings(api_key="  ").api_key is None

@@ -9,7 +9,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProvider = Literal["offline", "ollama", "openai", "anthropic"]
@@ -52,6 +52,13 @@ class Settings(BaseSettings):
     # --- API -------------------------------------------------------------------------------
     # If set, every endpoint except /health requires the header `X-API-Key: <value>`.
     api_key: SecretStr | None = None
+
+    @field_validator("api_key", mode="before")
+    @classmethod
+    def _empty_key_means_disabled(cls, value):
+        # DOCAGENT_API_KEY= (empty, as docker compose passes it when unset) must not become
+        # a valid empty password.
+        return None if value is None or str(value).strip() == "" else value
 
 
 @lru_cache

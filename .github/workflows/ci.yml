@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: docagent
+          POSTGRES_PASSWORD: docagent
+          POSTGRES_DB: docagent_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U docagent -d docagent_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DOCAGENT_TEST_DATABASE_URL: postgresql://docagent:docagent@localhost:5432/docagent_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Tesseract (OCR tests)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Lint
+        run: |
+          uv run ruff check src tests scripts
+          uv run ruff format --check src tests scripts
+
+      - name: Tests (no LLM key needed; includes pgvector and OCR tests)
+        run: uv run pytest -q -rs
+
+      - name: Offline eval (extractive answerer, lexical embeddings)
+        run: uv run docagent eval --out eval-ci
+        env:
+          GIT_COMMIT: ${{ github.sha }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval-ci/
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (not pushed)
+        run: docker build -t docagent:ci .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name api -p 8000:8000 docagent:ci
+          for _ in $(seq 1 30); do curl -sf localhost:8000/health && exit 0; sleep 2; done
+          docker logs api; exit 1

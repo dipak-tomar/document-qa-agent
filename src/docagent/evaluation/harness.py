@@ -266,9 +266,9 @@ def to_markdown(report: dict) -> str:
 def write_report(report: dict, out_dir: Path) -> tuple[Path, Path]:
     m = report["meta"]
     slug = re.sub(
-        r"[^A-Za-z0-9.-]+",
+        r"[^A-Za-z0-9._-]+",
         "-",
-        f"{m['golden_version']}_{m['llm_provider']}-{m['llm_model']}_{m['embedding']}",
+        f"{m['golden_version']}__{m['llm_provider']}-{m['llm_model']}__{m['embedding']}",
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path, md_path = out_dir / f"{slug}.json", out_dir / f"{slug}.md"
