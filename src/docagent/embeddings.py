@@ -1,11 +1,11 @@
 """Text -> vector. Three interchangeable implementations behind one small interface.
 
-  HashEmbedder      no model, no network. Feature-hashed word unigrams + bigrams. This is
-                    really a lexical (keyword) retriever in vector form: great for tests and
-                    CI, weak on paraphrases ("vacation" vs "annual leave").
-  FastEmbedEmbedder local ONNX sentence-embedding model (default BAAI/bge-small-en-v1.5,
-                    384 dims). Semantic, free, runs on CPU; downloads ~70 MB on first use.
-  OpenAIEmbedder    hosted embeddings (text-embedding-3-small), needs OPENAI_API_KEY.
+HashEmbedder      no model, no network. Feature-hashed word unigrams + bigrams. This is
+                  really a lexical (keyword) retriever in vector form: great for tests and
+                  CI, weak on paraphrases ("vacation" vs "annual leave").
+FastEmbedEmbedder local ONNX sentence-embedding model (default BAAI/bge-small-en-v1.5,
+                  384 dims). Semantic, free, runs on CPU; downloads ~70 MB on first use.
+OpenAIEmbedder    hosted embeddings (text-embedding-3-small), needs OPENAI_API_KEY.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ class HashEmbedder:
 
     def _vector(self, text: str) -> list[float]:
         tokens = _TOKEN.findall(text.lower())
-        features = tokens + [f"{a}_{b}" for a, b in zip(tokens, tokens[1:])]
+        features = tokens + [f"{a}_{b}" for a, b in zip(tokens, tokens[1:], strict=False)]
         vec = np.zeros(self.dim, dtype=np.float32)
         for feature in features:
             # md5 instead of hash(): Python's hash() is randomised per process

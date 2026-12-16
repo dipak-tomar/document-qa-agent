@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     ocr_enabled: bool = True
     ocr_min_chars: int = 25  # a page with fewer extractable characters is treated as scanned
     ocr_dpi: int = 200
+    ocr_max_pages: int = 30  # OCR is slow (~1-3 s/page); cap it per document
     top_k: int = 5
     max_agent_steps: int = 3  # tool-calling rounds the agent may take after the initial retrieval
     max_upload_mb: int = 20

@@ -87,8 +87,11 @@ class RuleInvoiceExtractor:
         "total": r"\bTotal(?: due)?:\s*\$?([\d,]+\.\d{2})",
     }
     # "Ergonomic office chair 4 $289.00 $1,156.00"
-    _LINE = re.compile(r"^(?P<desc>[A-Za-z][^$\n]*?)\s+(?P<qty>\d+)\s+\$(?P<unit>[\d,]+\.\d{2})\s+\$(?P<amt>[\d,]+\.\d{2})\s*$",
-                       re.MULTILINE)
+    _LINE = re.compile(
+        r"^(?P<desc>[A-Za-z][^$\n]*?)\s+(?P<qty>\d+)\s+"
+        r"\$(?P<unit>[\d,]+\.\d{2})\s+\$(?P<amt>[\d,]+\.\d{2})\s*$",
+        re.MULTILINE,
+    )
 
     def extract(self, text: str) -> Invoice:
         values: dict = {}
@@ -96,8 +99,12 @@ class RuleInvoiceExtractor:
             if m := re.search(pattern, text, re.IGNORECASE):
                 values[field] = m.group(1).strip()
         items = [
-            LineItem(description=m["desc"].strip(), quantity=Decimal(m["qty"]),
-                     unit_price=_money(m["unit"]), amount=_money(m["amt"]))
+            LineItem(
+                description=m["desc"].strip(),
+                quantity=Decimal(m["qty"]),
+                unit_price=_money(m["unit"]),
+                amount=_money(m["amt"]),
+            )
             for m in self._LINE.finditer(text)
         ]
         return Invoice(**values, line_items=items)

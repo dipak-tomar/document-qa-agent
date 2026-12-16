@@ -22,6 +22,7 @@ a hope that the model follows instructions.
 
 from __future__ import annotations
 
+import logging
 import operator
 from typing import Annotated, TypedDict
 
@@ -29,6 +30,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
+from pydantic import ValidationError
 
 from docagent.agent.answerers import AnswerDraft, Answerer
 from docagent.agent.tools import TOOL_SCHEMAS, Evidence, Toolbox
@@ -38,6 +40,8 @@ A first search has already been run for you. Look at the results.
 - If they clearly contain the answer, reply with the single word DONE and no tool calls.
 - Otherwise call search_documents with different wording, or read_page to see a whole page.
 Do not answer the question yourself; another step writes the answer from the evidence."""
+
+log = logging.getLogger(__name__)
 
 MAX_ANSWER_ATTEMPTS = 2
 REFUSAL = "I could not find a supported answer to this question in the documents."
@@ -103,8 +107,17 @@ def build_graph(model: BaseChatModel, toolbox: Toolbox, answerer: Answerer, max_
         try:
             draft = answerer.answer(state["question"], evidence, state.get("feedback", ""))
         except Exception as exc:  # provider error or output that failed schema validation
-            return {"draft": None, "feedback": f"invalid output ({type(exc).__name__}: {exc})"[:500],
-                    "attempts": state["attempts"] + 1}
+            log.warning("answer generation failed", exc_info=True)
+            # Only a schema-validation error says something useful to the model; never echo
+            # provider errors (which may contain request details) back into the prompt or response.
+            is_schema_error = isinstance(exc, ValidationError)
+            feedback = f"output did not match the schema: {exc}"[:500] if is_schema_error else ""
+            return {
+                "draft": None,
+                "feedback": feedback,
+                "attempts": state["attempts"] + 1,
+                "warnings": [f"answer attempt {state['attempts'] + 1} failed ({type(exc).__name__})"],
+            }
         return {"draft": draft, "attempts": state["attempts"] + 1}
 
     def validate(state: AgentState) -> dict:
@@ -112,8 +125,7 @@ def build_graph(model: BaseChatModel, toolbox: Toolbox, answerer: Answerer, max_
         if draft is None:
             if state["attempts"] < MAX_ANSWER_ATTEMPTS:
                 return {}
-            return {"draft": AnswerDraft(answerable=False, answer=REFUSAL),
-                    "warnings": [f"answer generation failed: {state.get('feedback', '')}"]}
+            return {"draft": AnswerDraft(answerable=False, answer=REFUSAL)}
         known = state.get("evidence", {})
         valid = [s for s in dict.fromkeys(draft.source_ids) if s in known]
         warnings = []
@@ -122,10 +134,15 @@ def build_graph(model: BaseChatModel, toolbox: Toolbox, answerer: Answerer, max_
         if draft.answerable and not valid:
             if state["attempts"] < MAX_ANSWER_ATTEMPTS:
                 ids = ", ".join(known) or "none"
-                return {"draft": None, "warnings": warnings,
-                        "feedback": f"an answerable answer must cite at least one of these source ids: {ids}"}
-            return {"draft": AnswerDraft(answerable=False, answer=REFUSAL),
-                    "warnings": [*warnings, "refused: answer had no valid citation"]}
+                return {
+                    "draft": None,
+                    "warnings": warnings,
+                    "feedback": f"an answerable answer must cite at least one of these source ids: {ids}",
+                }
+            return {
+                "draft": AnswerDraft(answerable=False, answer=REFUSAL),
+                "warnings": [*warnings, "refused: answer had no valid citation"],
+            }
         return {"draft": draft.model_copy(update={"source_ids": valid}), "warnings": warnings}
 
     def route_after_validate(state: AgentState) -> str:

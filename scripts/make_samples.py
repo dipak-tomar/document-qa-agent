@@ -17,7 +17,7 @@ import random
 from pathlib import Path
 
 import pypdfium2 as pdfium
-from PIL import Image, ImageFilter
+from PIL import ImageFilter
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
@@ -48,52 +48,76 @@ def handbook() -> None:
             Paragraph("Halden Robotics Employee Handbook", H1),
             p("Version 3.2. Halden Robotics is a fictional company used for demonstration purposes."),
             Paragraph("1. Introduction", H2),
-            p("This handbook summarises the policies that apply to all employees of Halden Robotics. "
-              "Where a local employment contract differs from this handbook, the contract takes precedence."),
+            p(
+                "This handbook summarises the policies that apply to all employees of Halden Robotics. "
+                "Where a local employment contract differs from this handbook, the contract takes precedence."
+            ),
             Paragraph("2. Working Hours", H2),
-            p("The standard working week is 40 hours. Core hours are 10:00 to 15:00 local time, "
-              "during which all employees are expected to be available for meetings. "
-              "Outside core hours, employees may arrange their schedule with their manager."),
+            p(
+                "The standard working week is 40 hours. Core hours are 10:00 to 15:00 local time, "
+                "during which all employees are expected to be available for meetings. "
+                "Outside core hours, employees may arrange their schedule with their manager."
+            ),
         ],
         [
             Paragraph("3. Paid Time Off", H2),
-            p("Full-time employees receive 22 days of annual leave per calendar year. "
-              "Annual leave accrues at 1.83 days per month of service."),
-            p("Up to 5 unused days of annual leave may be carried over into the next year. "
-              "Carried-over days must be used by March 31, after which they expire."),
+            p(
+                "Full-time employees receive 22 days of annual leave per calendar year. "
+                "Annual leave accrues at 1.83 days per month of service."
+            ),
+            p(
+                "Up to 5 unused days of annual leave may be carried over into the next year. "
+                "Carried-over days must be used by March 31, after which they expire."
+            ),
             Paragraph("4. Sick Leave", H2),
-            p("Employees receive 10 days of paid sick leave per year. "
-              "A doctor's note is required after 3 consecutive days of sick leave."),
+            p(
+                "Employees receive 10 days of paid sick leave per year. "
+                "A doctor's note is required after 3 consecutive days of sick leave."
+            ),
         ],
         [
             Paragraph("5. Remote Work", H2),
-            p("Employees may work remotely for up to 3 days per week. "
-              "A fully remote arrangement requires written approval from a Vice President."),
-            p("New employees receive a one-time home office stipend of $600. "
-              "Internet costs are reimbursed at $45 per month for employees who work remotely at least one day per week."),
+            p(
+                "Employees may work remotely for up to 3 days per week. "
+                "A fully remote arrangement requires written approval from a Vice President."
+            ),
+            p(
+                "New employees receive a one-time home office stipend of $600. "
+                "Internet costs are reimbursed at $45 per month for employees who work remotely at least one day per week."
+            ),
         ],
         [
             Paragraph("6. Expenses and Travel", H2),
-            p("Expense claims must be submitted within 30 days of the purchase using the Ledgerly expense tool. "
-              "Receipts are required for any single expense above $25."),
-            p("Flights under 6 hours are booked in economy class. "
-              "The meal per diem is $75 for domestic travel and $110 for international travel."),
+            p(
+                "Expense claims must be submitted within 30 days of the purchase using the Ledgerly expense tool. "
+                "Receipts are required for any single expense above $25."
+            ),
+            p(
+                "Flights under 6 hours are booked in economy class. "
+                "The meal per diem is $75 for domestic travel and $110 for international travel."
+            ),
             p("Any single expense above $1,500 requires prior approval from the employee's manager."),
         ],
         [
             Paragraph("7. Information Security", H2),
-            p("Passwords must be at least 14 characters long, and multi-factor authentication is mandatory "
-              "for all company systems. Company laptops use full-disk encryption."),
-            p("Security incidents, including lost devices and suspected phishing, must be reported to "
-              "security@halden.example within 1 hour of discovery."),
+            p(
+                "Passwords must be at least 14 characters long, and multi-factor authentication is mandatory "
+                "for all company systems. Company laptops use full-disk encryption."
+            ),
+            p(
+                "Security incidents, including lost devices and suspected phishing, must be reported to "
+                "security@halden.example within 1 hour of discovery."
+            ),
             p("Data is classified into four levels: Public, Internal, Confidential and Restricted."),
         ],
         [
             Paragraph("8. Benefits", H2),
             p("Halden Robotics matches employee 401(k) contributions up to 4% of base salary."),
             p("Primary and secondary caregivers receive 16 weeks of fully paid parental leave."),
-            p("Each employee has a learning and development budget of $1,200 per year for courses, "
-              "books and conferences."),
+            p(
+                "Each employee has a learning and development budget of $1,200 per year for courses, "
+                "books and conferences."
+            ),
         ],
     ]
     _build(OUT / "halden_employee_handbook.pdf", pages)
@@ -111,17 +135,23 @@ def spec_sheet() -> None:
         ],
         colWidths=[200, 220],
     )
-    table.setStyle(TableStyle([
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
-    ]))
+    table.setStyle(
+        TableStyle(
+            [
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+            ]
+        )
+    )
     pages = [
         [
             Paragraph("Kestrel K2 Inspection Drone - Specification Sheet", H1),
             p("The Kestrel K2 is a fictional quadcopter designed for infrastructure inspection."),
             Paragraph("Overview", H2),
-            p("Takeoff weight is 1.9 kg. Maximum flight time is 41 minutes with the standard battery, "
-              "and maximum horizontal speed is 72 km/h."),
+            p(
+                "Takeoff weight is 1.9 kg. Maximum flight time is 41 minutes with the standard battery, "
+                "and maximum horizontal speed is 72 km/h."
+            ),
             p("The K2 is controlled with the Kestrel Field app on Android and iOS."),
         ],
         [Paragraph("Sensors and Environmental Ratings", H2), table],
@@ -135,8 +165,16 @@ def spec_sheet() -> None:
     _build(OUT / "kestrel_k2_spec_sheet.pdf", pages)
 
 
-def invoice(path: Path, *, vendor: str, number: str, date: str, due: str,
-            items: list[tuple[str, int, float]], tax_rate: float) -> None:
+def invoice(
+    path: Path,
+    *,
+    vendor: str,
+    number: str,
+    date: str,
+    due: str,
+    items: list[tuple[str, int, float]],
+    tax_rate: float,
+) -> None:
     subtotal = sum(q * price for _, q, price in items)
     tax = round(subtotal * tax_rate, 2)
     total = round(subtotal + tax, 2)
@@ -181,15 +219,33 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     handbook()
     spec_sheet()
-    invoice(OUT / "invoice_INV-2041.pdf", vendor="Brightline Office Supply", number="INV-2041",
-            date="2026-03-14", due="2026-04-13", tax_rate=0.08,
-            items=[("Ergonomic office chair", 4, 289.00), ("Standing desk frame", 2, 410.50),
-                   ("Monitor arm", 6, 74.25)])
+    invoice(
+        OUT / "invoice_INV-2041.pdf",
+        vendor="Brightline Office Supply",
+        number="INV-2041",
+        date="2026-03-14",
+        due="2026-04-13",
+        tax_rate=0.08,
+        items=[
+            ("Ergonomic office chair", 4, 289.00),
+            ("Standing desk frame", 2, 410.50),
+            ("Monitor arm", 6, 74.25),
+        ],
+    )
     tmp = OUT / "_tmp_inv_2042.pdf"
-    invoice(tmp, vendor="Corvid Cloud Services", number="INV-2042",
-            date="2026-04-02", due="2026-05-02", tax_rate=0.0,
-            items=[("Managed Postgres instance (April)", 1, 640.00), ("Object storage, 2 TB", 2, 46.00),
-                   ("Support plan", 1, 199.00)])
+    invoice(
+        tmp,
+        vendor="Corvid Cloud Services",
+        number="INV-2042",
+        date="2026-04-02",
+        due="2026-05-02",
+        tax_rate=0.0,
+        items=[
+            ("Managed Postgres instance (April)", 1, 640.00),
+            ("Object storage, 2 TB", 2, 46.00),
+            ("Support plan", 1, 199.00),
+        ],
+    )
     simulate_scan(tmp, OUT / "invoice_INV-2042_scanned.pdf")
     for f in sorted(OUT.glob("*.pdf")):
         print(f"wrote {f.relative_to(OUT.parents[1])}")

@@ -34,6 +34,7 @@ def ingest_pdf(
         ocr_enabled=settings.ocr_enabled,
         ocr_min_chars=settings.ocr_min_chars,
         ocr_dpi=settings.ocr_dpi,
+        ocr_max_pages=settings.ocr_max_pages,
     )
     doc = Document(
         id=sha256[:16],  # content-addressed id: stable across re-ingests and environments

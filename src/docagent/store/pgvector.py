@@ -77,8 +77,11 @@ class PgVectorStore:
     @staticmethod
     def _doc(row: dict) -> Document:
         return Document(
-            id=row["id"], filename=row["filename"], sha256=row["sha256"],
-            num_pages=row["num_pages"], ocr_pages=list(row["ocr_pages"] or []),
+            id=row["id"],
+            filename=row["filename"],
+            sha256=row["sha256"],
+            num_pages=row["num_pages"],
+            ocr_pages=list(row["ocr_pages"] or []),
         )
 
     def find_by_sha256(self, sha256: str) -> Document | None:

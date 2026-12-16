@@ -31,7 +31,7 @@ class OfflineChatModel(BaseChatModel):
     def _llm_type(self) -> str:
         return "offline"
 
-    def bind_tools(self, tools: Any, **kwargs: Any) -> "OfflineChatModel":
+    def bind_tools(self, tools: Any, **kwargs: Any) -> OfflineChatModel:
         return self
 
     def _generate(self, messages: list[BaseMessage], stop=None, run_manager=None, **kwargs) -> ChatResult:
@@ -46,7 +46,9 @@ def get_chat_model(settings: Settings) -> BaseChatModel:
     if provider == "ollama":
         from langchain_ollama import ChatOllama
 
-        return ChatOllama(model=model, base_url=settings.ollama_base_url, temperature=settings.llm_temperature)
+        return ChatOllama(
+            model=model, base_url=settings.ollama_base_url, temperature=settings.llm_temperature
+        )
     if provider == "openai":
         from langchain_openai import ChatOpenAI
 

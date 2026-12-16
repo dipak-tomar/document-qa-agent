@@ -1,0 +1,54 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from docagent.api.main import app
+
+
+@pytest.fixture
+def client(service):
+    app.state.service = service
+    with TestClient(app) as c:
+        yield c
+    del app.state.service
+
+
+def test_health(client):
+    body = client.get("/health").json()
+    assert body["status"] == "ok" and body["llm_provider"] == "offline" and body["documents"] == 3
+
+
+def test_upload_list_ask_roundtrip(client, sample_bytes):
+    files = {"file": ("scan.pdf", sample_bytes("invoice_INV-2042_scanned.pdf"), "application/pdf")}
+    created = client.post("/documents", files=files)
+    assert created.status_code == 201
+    assert created.json()["document"]["num_pages"] == 1
+    assert len(client.get("/documents").json()) == 4
+
+    answer = client.post(
+        "/ask", json={"question": "What is the maximum flight time of the Kestrel K2?"}
+    ).json()
+    assert answer["answerable"] and "41 minutes" in answer["answer"]
+    assert answer["citations"][0]["page"] == 1
+
+
+def test_rejects_non_pdf(client):
+    r = client.post("/documents", files={"file": ("x.txt", b"hello", "text/plain")})
+    assert r.status_code == 415
+
+
+def test_ask_validates_input(client):
+    assert client.post("/ask", json={"question": ""}).status_code == 422
+    assert client.post("/ask", json={"question": "valid question", "doc_ids": ["nope"]}).status_code == 404
+
+
+def test_invoice_extraction_endpoint(client):
+    doc = next(d for d in client.get("/documents").json() if d["filename"] == "invoice_INV-2041.pdf")
+    body = client.post(f"/documents/{doc['id']}/invoice").json()
+    assert body["method"] == "rules" and body["invoice"]["total"] == "2616.30"
+    assert client.post("/documents/missing/invoice").status_code == 404
+
+
+def test_brief_needs_an_llm(client):
+    doc = client.get("/documents").json()[0]
+    r = client.post(f"/documents/{doc['id']}/brief")
+    assert r.status_code == 503 and "needs an LLM" in r.json()["detail"]

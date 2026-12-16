@@ -68,9 +68,7 @@ class Toolbox:
         hits = self.store.search(self.embedder.embed_query(query), self.top_k, self.doc_ids)
         if not hits:
             return "No matching passages found.", []
-        items = [
-            (h.chunk.id, h.chunk.doc_id, h.chunk.filename, h.chunk.page_no, h.chunk.text) for h in hits
-        ]
+        items = [(h.chunk.id, h.chunk.doc_id, h.chunk.filename, h.chunk.page_no, h.chunk.text) for h in hits]
         return self._register(items, known)
 
     def read_page(self, filename: str, page: int, known: dict[str, Evidence]) -> tuple[str, list[Evidence]]:
@@ -93,8 +91,14 @@ class Toolbox:
         for key, doc_id, filename, page, text in items:
             ev = by_key.get(key)
             if ev is None:
-                ev = Evidence(sid=f"S{len(known) + len(new) + 1}", key=key, doc_id=doc_id,
-                              filename=filename, page=page, text=text)
+                ev = Evidence(
+                    sid=f"S{len(known) + len(new) + 1}",
+                    key=key,
+                    doc_id=doc_id,
+                    filename=filename,
+                    page=page,
+                    text=text,
+                )
                 new.append(ev)
             lines.append(format_evidence(ev))
         return "\n\n".join(lines), new
