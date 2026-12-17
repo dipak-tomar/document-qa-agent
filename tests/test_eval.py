@@ -74,7 +74,9 @@ def test_parse_config():
 def test_retrieval_eval_runs_end_to_end_offline(settings, tmp_path):
     from docagent.evaluation.retrieval import run_retrieval_eval, write_report
 
-    report = run_retrieval_eval(DocAgentService(settings), "v2", ["dense", "keyword", "hybrid+rerank"])
+    report = run_retrieval_eval(
+        DocAgentService(settings), "v2", ["dense", "keyword", "hybrid+rerank"], latency_repeats=2
+    )
     assert report["meta"]["questions"] == 40 and report["meta"]["documents"] == 7
     for config in report["configs"].values():
         s = config["summary"]

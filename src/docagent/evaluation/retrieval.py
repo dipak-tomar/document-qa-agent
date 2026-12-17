@@ -10,8 +10,9 @@ A question can expect several pages; several chunks of one page count once (the 
   nDCG@k     binary-gain nDCG: a relevant page's first chunk at rank r adds 1 / log2(r + 1);
              divided by the best possible value (all expected pages at the top)
   latency    wall-clock time of the whole retrieval call (query embedding, SQL, fusion,
-             reranking) in milliseconds, p50 and p95 over the questions, measured on a second
-             pass after an untimed warm-up pass over the same questions
+             reranking) in milliseconds: each question is timed `latency_repeats` times (after
+             the untimed quality pass, which warms up), configurations interleaved; the median
+             per question, then p50 and p95 over the questions
 
 Everything is deterministic set arithmetic on ranked lists; the numbers mean exactly this.
 """
@@ -104,7 +105,10 @@ def _summary(rows: list[dict]) -> dict:
 
 
 def run_retrieval_eval(
-    svc: DocAgentService, version: str = "v2", configs: tuple[str, ...] | list[str] = DEFAULT_CONFIGS
+    svc: DocAgentService,
+    version: str = "v2",
+    configs: tuple[str, ...] | list[str] = DEFAULT_CONFIGS,
+    latency_repeats: int = 5,
 ) -> dict:
     corpus = load_corpus(version)
     ingest_samples(svc, corpus)
@@ -112,36 +116,47 @@ def run_retrieval_eval(
     if not questions:
         raise ValueError(f"golden set {version} has no answerable questions")
 
+    options = {name: parse_config(name) for name in configs}
+
+    def search(q: dict, name: str):
+        return svc.search(q["question"], filters=question_filters(q), top_k=DEPTH, **options[name]).hits
+
+    # 1) Quality: one pass per configuration. Retrieval is deterministic, so one pass is enough;
+    #    it also warms up the embedding model, connections and database caches.
     results: dict[str, dict] = {}
     per_question: dict[str, dict] = {q["id"]: {"tags": q["tags"], "configs": {}} for q in questions}
     for name in configs:
-        opts = parse_config(name)
-        # Untimed warm-up pass over every question (model load, connections, database caches),
-        # so the timed pass measures steady state and the order of the configs does not matter.
+        rows = []
         for q in questions:
-            svc.search(q["question"], filters=question_filters(q), top_k=DEPTH, **opts)
-        rows, latencies = [], []
-        for q in questions:
-            relevant = {(q["doc"], p) for p in q["pages"]}
-            start = time.perf_counter()
-            hits = svc.search(q["question"], filters=question_filters(q), top_k=DEPTH, **opts).hits
-            latencies.append((time.perf_counter() - start) * 1000)
-            units = [(h.chunk.filename, h.chunk.page_no) for h in hits]
-            row = {"id": q["id"], "tags": q["tags"], **score_ranking(units, relevant)}
+            units = [(h.chunk.filename, h.chunk.page_no) for h in search(q, name)]
+            row = {
+                "id": q["id"],
+                "tags": q["tags"],
+                **score_ranking(units, {(q["doc"], p) for p in q["pages"]}),
+            }
             rows.append(row)
             per_question[q["id"]]["configs"][name] = row["first_relevant_rank"]
         by_tag = {
             tag: _summary([r for r in rows if tag in r["tags"]])
             for tag in sorted({t for r in rows for t in r["tags"]})
         }
-        results[name] = {
-            "options": opts,
-            "summary": _summary(rows),
-            "latency_ms": {
-                "p50": round(statistics.median(latencies), 2),
-                "p95": round(_percentile(latencies, 0.95), 2),
-            },
-            "by_tag": by_tag,
+        results[name] = {"options": options[name], "summary": _summary(rows), "by_tag": by_tag}
+
+    # 2) Latency: `latency_repeats` timed passes with the configurations interleaved per question,
+    #    so background load on the machine hits every configuration alike. Per question, the
+    #    median of its repeats; then p50 / p95 over the questions.
+    timings: dict[str, dict[str, list[float]]] = {n: {q["id"]: [] for q in questions} for n in configs}
+    for _ in range(latency_repeats):
+        for q in questions:
+            for name in configs:
+                start = time.perf_counter()
+                search(q, name)
+                timings[name][q["id"]].append((time.perf_counter() - start) * 1000)
+    for name in configs:
+        per_query = [statistics.median(t) for t in timings[name].values()]
+        results[name]["latency_ms"] = {
+            "p50": round(statistics.median(per_query), 2),
+            "p95": round(_percentile(per_query, 0.95), 2),
         }
 
     s = svc.settings
@@ -159,6 +174,7 @@ def run_retrieval_eval(
             "depth": DEPTH,
             "candidate_k": s.candidate_k,
             "rrf_k": s.rrf_k,
+            "latency_repeats": latency_repeats,
             "documents": len(docs),
             "pages": sum(d.num_pages for d in docs),
             "questions": len(questions),
@@ -180,6 +196,8 @@ def to_markdown(report: dict) -> str:
         f"- corpus: {m['documents']} documents, {m['pages']} pages; {m['questions']} answerable questions",
         f"- ranked list depth {m['depth']}; hybrid/rerank candidates per retriever: {m['candidate_k']}; "
         f"RRF k={m['rrf_k']}",
+        f"- latency: median of {m['latency_repeats']} interleaved timed runs per question, then p50 / p95 "
+        "over questions; wall clock on one machine, so indicative only",
         "- metric definitions: see `src/docagent/evaluation/retrieval.py`",
         "",
         "| config | " + " | ".join(recall_cols) + f" | MRR | nDCG@{NDCG_K} | latency p50 / p95 (ms) |",
