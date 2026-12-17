@@ -28,6 +28,9 @@ services:
       DOCAGENT_EMBEDDING_PROVIDER: ${DOCAGENT_EMBEDDING_PROVIDER:-fastembed}
       DOCAGENT_LLM_PROVIDER: ${DOCAGENT_LLM_PROVIDER:-offline}
       DOCAGENT_LLM_MODEL: ${DOCAGENT_LLM_MODEL:-}
+      DOCAGENT_RETRIEVAL_MODE: ${DOCAGENT_RETRIEVAL_MODE:-dense}   # dense | keyword | hybrid
+      DOCAGENT_RERANKER: ${DOCAGENT_RERANKER:-none}                # none | lexical | llm
+      DOCAGENT_QUERY_REWRITE: ${DOCAGENT_QUERY_REWRITE:-false}
       DOCAGENT_OLLAMA_BASE_URL: http://ollama:11434
       # Passed through only if set in your shell / .env; never baked into the image.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}

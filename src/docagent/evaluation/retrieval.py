@@ -10,7 +10,8 @@ A question can expect several pages; several chunks of one page count once (the 
   nDCG@k     binary-gain nDCG: a relevant page's first chunk at rank r adds 1 / log2(r + 1);
              divided by the best possible value (all expected pages at the top)
   latency    wall-clock time of the whole retrieval call (query embedding, SQL, fusion,
-             reranking) in milliseconds, p50 and p95 over the questions, after one warm-up query
+             reranking) in milliseconds, p50 and p95 over the questions, measured on a second
+             pass after an untimed warm-up pass over the same questions
 
 Everything is deterministic set arithmetic on ranked lists; the numbers mean exactly this.
 """
@@ -115,7 +116,10 @@ def run_retrieval_eval(
     per_question: dict[str, dict] = {q["id"]: {"tags": q["tags"], "configs": {}} for q in questions}
     for name in configs:
         opts = parse_config(name)
-        svc.search(questions[0]["question"], top_k=DEPTH, **opts)  # warm-up: model load, connections
+        # Untimed warm-up pass over every question (model load, connections, database caches),
+        # so the timed pass measures steady state and the order of the configs does not matter.
+        for q in questions:
+            svc.search(q["question"], filters=question_filters(q), top_k=DEPTH, **opts)
         rows, latencies = [], []
         for q in questions:
             relevant = {(q["doc"], p) for p in q["pages"]}

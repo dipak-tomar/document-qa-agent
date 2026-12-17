@@ -1,4 +1,5 @@
-.PHONY: install lint fmt test samples run up up-ollama pull-model down db-reset eval eval-docker
+.PHONY: install lint fmt test test-docker samples run up up-ollama pull-model down db-reset eval eval-docker \
+	eval-retrieval eval-retrieval-docker
 
 install:            ## install Python deps (needs uv)
 	uv sync
@@ -14,7 +15,13 @@ fmt:
 test:               ## unit + API tests; pgvector/OCR tests run if available
 	uv run pytest -q -rs
 
-samples:            ## regenerate the synthetic PDFs in data/samples
+test-docker:        ## full suite inside the image (Tesseract) against the compose Postgres (needs `make up`)
+	docker compose exec -T db sh -c 'dropdb -U docagent --if-exists docagent_test && createdb -U docagent docagent_test'
+	docker compose run --rm --no-deps --user root -v "$$PWD/tests:/app/tests" \
+		-e DOCAGENT_TEST_DATABASE_URL=postgresql://docagent:docagent@db:5432/docagent_test \
+		api sh -c "uv sync --frozen --quiet && pytest -q -rs"
+
+samples:            ## generate missing synthetic PDFs in data/samples (existing ones are kept)
 	uv run python scripts/make_samples.py
 
 run:                ## API on the host with in-memory store (no Docker)
@@ -42,3 +49,12 @@ eval-docker:        ## eval inside the API container (fastembed, pgvector, OCR; 
 	docker compose run --rm --no-deps -e GIT_COMMIT=$$(git rev-parse --short HEAD) \
 		-e DOCAGENT_LLM_PROVIDER=$${DOCAGENT_LLM_PROVIDER:-offline} \
 		-v "$$PWD/eval/reports:/app/eval/reports" api docagent eval
+
+eval-retrieval:     ## retrieval modes compared on golden v2 (host: hash embeddings, in-memory BM25)
+	uv run docagent eval-retrieval
+
+eval-retrieval-docker: ## same in the container: fastembed + pgvector + Postgres full-text, fresh database
+	docker compose exec -T db sh -c 'dropdb -U docagent --if-exists docagent_eval && createdb -U docagent docagent_eval'
+	docker compose run --rm --no-deps -e GIT_COMMIT=$$(git rev-parse --short HEAD) \
+		-e DOCAGENT_DATABASE_URL=postgresql://docagent:docagent@db:5432/docagent_eval \
+		-v "$$PWD/eval/reports:/app/eval/reports" api docagent eval-retrieval

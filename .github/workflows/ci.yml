@@ -50,6 +50,11 @@ jobs:
         env:
           GIT_COMMIT: ${{ github.sha }}
 
+      - name: Offline retrieval eval (dense vs keyword vs hybrid vs rerank, golden v2)
+        run: uv run docagent eval-retrieval --out eval-ci
+        env:
+          GIT_COMMIT: ${{ github.sha }}
+
       - uses: actions/upload-artifact@v4
         with:
           name: eval-report
