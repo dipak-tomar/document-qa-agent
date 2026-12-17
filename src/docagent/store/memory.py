@@ -35,7 +35,10 @@ class InMemoryStore:
         self._term_counts.extend(Counter(terms(c.text)) for c in chunks)
 
     def set_metadata(self, doc_id, doc_type, doc_date) -> Document:
-        doc = self._docs[doc_id].model_copy(update={"doc_type": doc_type, "doc_date": doc_date})
+        # model_validate (not model_copy) so a date given as "YYYY-MM-DD" is parsed, as in Postgres
+        doc = Document.model_validate(
+            {**self._docs[doc_id].model_dump(), "doc_type": doc_type, "doc_date": doc_date}
+        )
         self._docs[doc_id] = doc
         return doc
 

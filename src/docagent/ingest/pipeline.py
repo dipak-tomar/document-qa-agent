@@ -30,8 +30,10 @@ def ingest_pdf(
     embedder: Embedder,
     settings: Settings,
     doc_type: str | None = None,
-    doc_date: date | None = None,
+    doc_date: date | str | None = None,
 ) -> IngestResult:
+    if isinstance(doc_date, str):
+        doc_date = date.fromisoformat(doc_date)
     sha256 = hashlib.sha256(data).hexdigest()
     # Idempotent: the same bytes uploaded twice map to the same document. Metadata sent with a
     # re-upload replaces the stored metadata (that is how metadata is corrected).

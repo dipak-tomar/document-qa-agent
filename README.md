@@ -120,7 +120,7 @@ the OCR tests are skipped (they run in Docker and CI).
 
 ```bash
 uv sync                       # install
-make test                     # 73 tests; pgvector/OCR ones skip if not available
+make test                     # 74 tests; pgvector/OCR ones skip if not available
 cp .env.example .env          # optional; defaults work without it
 ```
 
@@ -257,8 +257,8 @@ Manager + ECR. It passes `terraform validate` but has **not** been applied. See
 ## What was verified, and what was not
 
 Verified locally on 2026-12-16 and 2026-12-17 (macOS, Docker Desktop):
-- `ruff` clean; 73 tests: on the host 69 pass with 4 skipped without a test database, 72 pass with
-  1 skipped (no Tesseract) against the compose Postgres; all 73 pass inside the API container
+- `ruff` clean; 74 tests: on the host 70 pass with 4 skipped without a test database, 73 pass with
+  1 skipped (no Tesseract) against the compose Postgres; all 74 pass inside the API container
   (`make test-docker`, pgvector + Tesseract).
 - Hybrid retrieval, filters and reranking: the retrieval eval in `eval/RETRIEVAL.md` (fastembed +
   pgvector in Docker, and hash + in-memory); `/search` and the start-up migration of the existing

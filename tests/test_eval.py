@@ -86,3 +86,17 @@ def test_retrieval_eval_runs_end_to_end_offline(settings, tmp_path):
         assert config["latency_ms"]["p50"] <= config["latency_ms"]["p95"]
     json_path, md_path = write_report(report, tmp_path)
     assert "| hybrid+rerank |" in md_path.read_text() and json_path.exists()
+
+
+def test_ingesting_the_corpus_twice_keeps_metadata_usable(settings):
+    # golden metadata comes from JSON as strings; a second ingest of the same files must not
+    # store "2026-06-18" as a string where filters compare dates
+    from docagent.evaluation.harness import ingest_samples, load_corpus
+    from docagent.models import SearchFilters
+
+    svc = DocAgentService(settings)
+    ingest_samples(svc, load_corpus("v2"))
+    ingest_samples(svc, load_corpus("v2"))
+    june = SearchFilters(doc_types=["invoice"], date_from="2026-06-01", date_to="2026-06-30")
+    hits = svc.search("total due", filters=june).hits
+    assert hits and {h.chunk.filename for h in hits} == {"invoice_INV-2043.pdf"}
