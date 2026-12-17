@@ -33,6 +33,13 @@ Measured as the change in the key's total usage reported by OpenRouter's `GET /a
 Model: `openai/gpt-4o-mini` through OpenRouter (listed at US$0.15 per million input tokens and
 US$0.60 per million output tokens at the time of the run). Budget for the project: US$1.
 
+Configurations B and C were re-run on 2026-12-17 with the hybrid-retrieval code (commit
+`b89c009`) at its default settings (dense retrieval, no reranker): every summary metric and every
+per-question retrieval rank and answer was identical to the reports above.
+
+**Retrieval modes** (dense, keyword, hybrid, reranked) are compared on golden v2 in
+[`RETRIEVAL.md`](RETRIEVAL.md), without an LLM.
+
 ## What the numbers say (and do not say)
 
 - **The golden set is too easy for gpt-4o-mini.** Configuration A scored 100% on everything. That

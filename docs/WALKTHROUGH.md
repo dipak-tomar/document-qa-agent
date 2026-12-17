@@ -15,8 +15,10 @@ refers to them but does not repeat or extrapolate them.
 4. Embed the chunks and write document, pages and chunks to the store in one transaction.
 
 **Question** (`POST /ask` → `service.ask` → `agent/graph.py`)
-1. `retrieve`: search with the user's question (top 5). The result is written into the message
-   history as if the model had called `search_documents` itself.
+1. `retrieve`: search with the user's question (top 5), in the configured or requested retrieval
+   mode (dense, keyword or hybrid) with the request's metadata filters, optionally reranked and
+   optionally with an LLM-rewritten query as well (section 2.13). The result is written into the
+   message history as if the model had called `search_documents` itself.
 2. `agent`: the chat model, with two tools bound, either stops or asks for more evidence
    (`search_documents` with other wording, or `read_page`). At most 3 rounds.
 3. `tools`: validates the arguments against Pydantic schemas, runs the tool, and registers
@@ -101,6 +103,10 @@ want managed ANN tuning; here it would be a second system to keep in sync.
   to start with a different one (`EmbeddingMismatchError`).
 - Document ids are content-addressed (first 16 hex chars of the SHA-256), so re-uploads are
   idempotent and ids are stable across environments.
+- Keyword search lives in the same database: a generated `tsvector` column with a GIN index
+  (section 2.13). Schema changes are numbered SQL files in `store/migrations/`, applied at start-up
+  under an advisory lock, with the applied version in `store_meta`. A database created before
+  migrations existed is upgraded in place; Postgres fills the generated column for existing rows.
 
 ### 2.5 The agent graph (`agent/graph.py`, `agent/tools.py`)
 
@@ -220,6 +226,15 @@ one needs OCR, two hit a table. Versions are immutable once reported against.
   (cites an expected page), refusal accuracy on unanswerable questions, latency p50/p95.
 - Extraction: exact field accuracy.
 
+**Golden v2 and the retrieval eval:** v2 keeps v1's questions and adds 22 over three new
+documents chosen to stress retrieval: identifiers (`VPN-417`, `KF-1187`, `INV-2043`), paraphrases,
+two questions whose answer spans two pages, and three that are ambiguous without a metadata filter
+("What is the total due?" for invoices dated June 2026). `docagent eval-retrieval` runs only the
+retrieval step for each configuration and reports recall@1/3/5, MRR, nDCG@5 and latency.
+Relevance is page-level (several chunks of one page count once), because the golden set labels
+pages, not chunks. Latency is the median of 5 interleaved runs per question, so background load
+affects every configuration alike. Results: [`eval/RETRIEVAL.md`](../eval/RETRIEVAL.md).
+
 **Why no LLM-as-judge:** it adds cost, variance and its own bias, and for factual questions
 with known key facts a string check is more trustworthy. The cost is strictness: "one hour" does
 not match the key fact "1 hour", so some correct answers can score as wrong. The per-question
@@ -239,6 +254,11 @@ results upwards. Latency numbers come from a laptop.
   store behaviour (the same assertions against memory and pgvector), the agent loop budget,
   invalid tool arguments, unknown-citation retry/refusal, provider errors not leaking, API
   status codes and auth, the Strands loop cap, and that the eval runs end to end.
+- Retrieval: RRF arithmetic and tie-breaking, keyword search on identifiers, metadata filters in
+  every mode (same assertions against the memory store and Postgres), the migration of a database
+  created with the old schema, SQL-injection-shaped keyword queries, both rerankers and the query
+  rewriter (LLM ones through LangChain's real structured-output path with scripted fake models,
+  including bad model output), recall/MRR/nDCG against hand-computed values, and the API options.
 - `pytest -m postgres` and `-m ocr` mark the tests that need external pieces; they skip cleanly
   without them, and CI provides both.
 
@@ -256,11 +276,77 @@ results upwards. Latency numbers come from a laptop.
   injected as env vars, ECR, CloudWatch logs. See `deploy/aws/README.md` for the deliberate
   simplifications.
 
+### 2.13 Hybrid retrieval, filters, reranking, query rewriting (`retrieval/`)
+
+**Pipeline** (`retrieval/retriever.py`), used by the agent, `POST /search` and the eval:
+
+```
+[rewrite query] -> dense | keyword | both -> [RRF fusion] -> [rerank] -> top k
+```
+
+With mode `dense` and nothing else enabled, this is exactly the original single vector search, so
+the earlier results stay reproducible. Mode, reranker and rewriting are settings
+(`DOCAGENT_RETRIEVAL_MODE`, `DOCAGENT_RERANKER`, `DOCAGENT_QUERY_REWRITE`) and can be overridden per
+request.
+
+**Keyword search: Postgres full-text.** `chunks.tsv` is a generated column
+(`to_tsvector('english', text)`) with a GIN index. The query is turned into lexemes by the same
+parser and stemmer (`to_tsvector` on the query), and those lexemes are ORed: `plainto_tsquery` and
+`websearch_to_tsquery` AND every term, and a natural-language question almost never has every one
+of its words in the passage that answers it. The lexemes are cast to `tsquery` without being parsed
+again (quoted and escaped in SQL), so user text never becomes query syntax. Ranking is `ts_rank`
+with length normalisation. Postgres' parser splits `VPN-417` into `vpn` and `-417`, the same way for
+the document and the query, so identifiers still match. Why not BM25 in Postgres: it is not built
+in (extensions such as ParadeDB's add it); `ts_rank` is simpler and good enough at this size. The
+in-memory store uses BM25 over a small tokenizer (`retrieval/text.py`), so the two stores agree on
+behaviour (which chunks match, filters) but not on exact scores.
+
+**Fusion: reciprocal rank fusion** (`retrieval/fusion.py`), `score = sum(1 / (60 + rank))`. It
+uses ranks only, so cosine similarities and `ts_rank` values, which live on different scales,
+need no calibration, and it has one parameter. A known weakness showed up in the eval: with two
+retrievers, "1st in dense, 2nd in keyword" and "2nd in dense, 1st in keyword" get exactly the same
+score, and the tie-break (best single rank, then chunk id) cannot tell which retriever to trust.
+Four v2 questions ended in such a tie at the top, and all four lost their rank-1 hit that way.
+
+**Metadata filters** (`models.SearchFilters`: document ids, document types, date range) are WHERE
+clauses in the same SQL statement as the vector or full-text search, with bound parameters. Filtering
+afterwards would return fewer than k results, or none, when the filter is selective. For the HNSW
+index, pgvector >= 0.8 is told to keep scanning until enough rows pass the filter
+(`hnsw.iterative_scan`). The metadata (`doc_type`, `doc_date`) is supplied at upload, as a document
+management system would; it is not extracted from the PDF. The agent's `read_page` tool obeys the
+same filter, so the agent cannot read around it.
+
+**Rerankers** (`retrieval/rerank.py`), behind a one-method interface:
+- `lexical` (local, deterministic): IDF-weighted coverage of the query's terms (IDF over the
+  candidates, so a word every candidate contains counts for nothing), plus matched word pairs, plus
+  a small prior for the retriever's order. Chosen over a small cross-encoder because it needs no
+  model download, adds nothing to the image and runs in about a millisecond for 20 candidates; the
+  cost is that it only sees shared words. The weights were set once by hand, not tuned on the
+  golden set.
+- `llm` (off by default): the configured chat model returns passage ids in order (structured
+  output). Ids it leaves out keep their retrieval order after the ranked ones, invented ids are
+  ignored, and on any failure the retrieval order is kept, so a bad model response cannot lose
+  recall or fail the request.
+
+**Query rewriting** (`retrieval/rewrite.py`, off by default): the chat model rewrites the question
+into document wording once, before the first search. The retriever then searches with both the
+original and the rewritten query and fuses the results, so a poor rewrite adds noise but cannot
+remove what the original query found. The agent's own later searches are not rewritten (the model
+already wrote them).
+
+**What was measured** (`eval/RETRIEVAL.md`): on golden v2 with fastembed and Postgres, MRR was 0.875
+dense, 0.918 keyword, 0.894 hybrid, 0.952 dense + lexical rerank, 0.938 hybrid + lexical rerank.
+Hybrid helped dense on table rows and lexical questions, not on identifiers (the RRF ties above),
+and lost to keyword search alone; the reranker helped most. With the extractive answerer, none of this changed answer accuracy (all relevant pages
+were already in the top 5). These are 40 questions written by the person who wrote the code.
+
 ## 3. Known limitations (summary)
 
 - Small synthetic corpus; results say little about real documents.
 - OCR quality is the weakest link for scanned documents, especially tables.
-- No hybrid (keyword + vector) search or reranker; both are obvious next steps.
+- Hybrid search did not beat keyword search alone on golden v2, and the reranker is lexical: it
+  cannot recognise paraphrases. A cross-encoder reranker and weighted RRF are untested next steps.
+- The LLM reranker and query rewriting have only been tested with fake models.
 - No multi-tenancy, rate limiting, or background ingestion queue.
 - Only one hosted model was measured (`openai/gpt-4o-mini` via OpenRouter). The direct OpenAI and
   Anthropic providers are implemented but were not run. The local Ollama path works but a full

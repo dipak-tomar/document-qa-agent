@@ -1,0 +1,1133 @@
+{
+  "meta": {
+    "golden_version": "v2",
+    "run_at": "2026-12-17T05:39:07+00:00",
+    "git_commit": "b89c009",
+    "llm_provider": "offline",
+    "llm_model": "-",
+    "answerer": "ExtractiveAnswerer",
+    "embedding": "fastembed:BAAI/bge-small-en-v1.5",
+    "store": "pgvector",
+    "retrieval_mode": "dense",
+    "reranker": "none",
+    "query_rewrite": false,
+    "top_k": 5,
+    "tesseract_available": true
+  },
+  "summary": {
+    "questions": 45,
+    "retrieval": {
+      "hit@1": 0.775,
+      "hit@5": 1.0,
+      "mrr": 0.875
+    },
+    "answers": {
+      "answer_accuracy": 0.575,
+      "fact_recall": 0.6,
+      "citation_accuracy": 0.65,
+      "refusal_accuracy": 0.4
+    },
+    "latency_s": {
+      "p50": 0.048,
+      "p95": 0.169
+    },
+    "by_tag": {
+      "filtered": {
+        "n": 3,
+        "accuracy": 1.0
+      },
+      "identifier": {
+        "n": 6,
+        "accuracy": 0.833
+      },
+      "lexical": {
+        "n": 14,
+        "accuracy": 0.857
+      },
+      "multi-page": {
+        "n": 2,
+        "accuracy": 0.0
+      },
+      "ocr": {
+        "n": 1,
+        "accuracy": 1.0
+      },
+      "paraphrase": {
+        "n": 13,
+        "accuracy": 0.154
+      },
+      "table": {
+        "n": 2,
+        "accuracy": 0.5
+      },
+      "unanswerable": {
+        "n": 5,
+        "accuracy": 0.4
+      }
+    }
+  },
+  "extraction": {
+    "method": "rules",
+    "field_accuracy": 0.958,
+    "fields_total": 24,
+    "fields_correct": 23,
+    "documents": [
+      {
+        "doc": "invoice_INV-2041.pdf",
+        "fields": {
+          "vendor": {
+            "expected": "Brightline Office Supply",
+            "got": "Brightline Office Supply",
+            "ok": true
+          },
+          "invoice_number": {
+            "expected": "INV-2041",
+            "got": "INV-2041",
+            "ok": true
+          },
+          "invoice_date": {
+            "expected": "2026-03-14",
+            "got": "2026-03-14",
+            "ok": true
+          },
+          "due_date": {
+            "expected": "2026-04-13",
+            "got": "2026-04-13",
+            "ok": true
+          },
+          "subtotal": {
+            "expected": "2422.50",
+            "got": "2422.50",
+            "ok": true
+          },
+          "tax": {
+            "expected": "193.80",
+            "got": "193.80",
+            "ok": true
+          },
+          "total": {
+            "expected": "2616.30",
+            "got": "2616.30",
+            "ok": true
+          },
+          "line_item_count": {
+            "expected": 3,
+            "got": 3,
+            "ok": true
+          }
+        },
+        "error": null
+      },
+      {
+        "doc": "invoice_INV-2042_scanned.pdf",
+        "fields": {
+          "vendor": {
+            "expected": "Corvid Cloud Services",
+            "got": "Corvid Cloud Services",
+            "ok": true
+          },
+          "invoice_number": {
+            "expected": "INV-2042",
+            "got": "INV-2042",
+            "ok": true
+          },
+          "invoice_date": {
+            "expected": "2026-04-02",
+            "got": "2026-04-02",
+            "ok": true
+          },
+          "due_date": {
+            "expected": "2026-05-02",
+            "got": "2026-05-02",
+            "ok": true
+          },
+          "subtotal": {
+            "expected": "931.00",
+            "got": "931.00",
+            "ok": true
+          },
+          "tax": {
+            "expected": "0.00",
+            "got": "0.00",
+            "ok": true
+          },
+          "total": {
+            "expected": "931.00",
+            "got": "931.00",
+            "ok": true
+          },
+          "line_item_count": {
+            "expected": 3,
+            "got": 0,
+            "ok": false
+          }
+        },
+        "error": null
+      },
+      {
+        "doc": "invoice_INV-2043.pdf",
+        "fields": {
+          "vendor": {
+            "expected": "Ledgerly Software",
+            "got": "Ledgerly Software",
+            "ok": true
+          },
+          "invoice_number": {
+            "expected": "INV-2043",
+            "got": "INV-2043",
+            "ok": true
+          },
+          "invoice_date": {
+            "expected": "2026-06-18",
+            "got": "2026-06-18",
+            "ok": true
+          },
+          "due_date": {
+            "expected": "2026-07-18",
+            "got": "2026-07-18",
+            "ok": true
+          },
+          "subtotal": {
+            "expected": "4730.00",
+            "got": "4730.00",
+            "ok": true
+          },
+          "tax": {
+            "expected": "378.40",
+            "got": "378.40",
+            "ok": true
+          },
+          "total": {
+            "expected": "5108.40",
+            "got": "5108.40",
+            "ok": true
+          },
+          "line_item_count": {
+            "expected": 2,
+            "got": 2,
+            "ok": true
+          }
+        },
+        "error": null
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "hb-01",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.454,
+      "answer": "Paid Time Off Full-time employees receive 22 days of annual leave per calendar year.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('How many days of annual leave do full-time employees receive?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-02",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": false,
+      "fact_recall": 0.5,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.034,
+      "answer": "Up to 5 unused days of annual leave may be carried over into the next year.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('How many vacation days can I roll over into next year, and by when do I have to use them?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-03",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.032,
+      "answer": "A doctor's note is required after 3 consecutive days of sick leave.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents(\"When is a doctor's note required for sick leave?\")"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-04",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.036,
+      "answer": "Remote Work Employees may work remotely for up to 3 days per week.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('How many days a week am I allowed to work from home?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-05",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.036,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('How much is the monthly internet reimbursement?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-06",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.035,
+      "answer": "Expenses and Travel Expense claims must be submitted within 30 days of the purchase using the Ledgerly expense tool.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p4"
+      ],
+      "tool_calls": [
+        "search_documents('What is the deadline for submitting expense claims?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-07",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.048,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('How much can I spend on food per day when travelling abroad?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-08",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.034,
+      "answer": "Any single expense above $1,500 requires prior approval from the employee's manager.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p4"
+      ],
+      "tool_calls": [
+        "search_documents(\"Above what amount does a single expense need my manager's approval first?\")"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-09",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.047,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('What is the minimum password length?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-10",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.033,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('I think I clicked a phishing link. How soon do I have to tell someone, and who?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-11",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.05,
+      "answer": "Benefits Halden Robotics matches employee 401(k) contributions up to 4% of base salary.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p6"
+      ],
+      "tool_calls": [
+        "search_documents('What percentage does the company match on 401(k) contributions?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-12",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.064,
+      "answer": "Primary and secondary caregivers receive 16 weeks of fully paid parental leave.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p6"
+      ],
+      "tool_calls": [
+        "search_documents('How long is paid parental leave?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-13",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.05,
+      "answer": "Core hours are 10:00 to 15:00 local time, during which all employees are expected to be available for meetings.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('During which hours do I need to be available for meetings?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-01",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 2,
+      "latency_s": 0.045,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('How long can the Kestrel K2 stay in the air on one battery?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-02",
+      "tags": [
+        "table",
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 3,
+      "latency_s": 0.048,
+      "answer": "Sensors and Environmental Ratings Specification Value Main camera 48 MP, 1/2-inch sensor Thermal camera 640 x 512 resolution Ingress protection IP54 Operating temperature -10 to 45 degrees Celsius Maximum wind resistance 12 m/s",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('What is the ingress protection rating of the Kestrel K2?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-03",
+      "tags": [
+        "table"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 3,
+      "latency_s": 0.041,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('In what temperature range can the K2 operate?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-04",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.044,
+      "answer": "Replace the battery after 300 charge cycles or when the app reports reduced health.",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('After how many charge cycles should the battery be replaced?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-05",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.061,
+      "answer": "The K2 is covered by a 24-month limited warranty.",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('How long is the K2 warranty?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "inv-01",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 2,
+      "latency_s": 0.057,
+      "answer": "INVOICE INV-2041 Vendor: Brightline Office Supply Bill to: Halden Robotics, 12 Fjord Street, Example City Invoice number: INV-2041 Invoice date: 2026-03-14 Due date: 2026-04-13 Description Qty Unit price Amount Ergonomic office chair 4 $289.00 $1,156.00 Standing desk frame 2 $410.50 $821.00 Monitor arm 6 $74.25 $445.50 Subtotal: $2,422.50 Tax (8%): $193.80 Total due: $2,616.30",
+      "cited_pages": [
+        "invoice_INV-2041.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('What is the total amount due on invoice INV-2041?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "inv-02",
+      "tags": [
+        "ocr"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.074,
+      "answer": "INVOICE INV-2042 Vendor: Corvid Cloud Services Bill to: Halden Robotics, 12 Fjord Street; Example City Invoice number: INV-2042 Invoice date: 2026-04-02 Due date: 2026-05-02 Description | Qty Unit price Managed Posigres instance (April) | 4 | $640.00 | Object storage, 2 TB | 2 $46.00 Support plan | 1 | $199.00 Subtotal: $931.00 Tax (0%): $0.00 Total due: $931.00 Amount $640.00 | $92.00 | $199.00",
+      "cited_pages": [
+        "invoice_INV-2042_scanned.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('Which company issued invoice INV-2042, and what is its total?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "neg-01",
+      "tags": [
+        "unanswerable"
+      ],
+      "answerable_expected": false,
+      "answered": true,
+      "correct": false,
+      "fact_recall": null,
+      "citation_correct": null,
+      "retrieval_rank": null,
+      "latency_s": 0.098,
+      "answer": "Halden Robotics Employee Handbook Version 3.2.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents(\"What is Halden Robotics' stock ticker symbol?\")"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "neg-02",
+      "tags": [
+        "unanswerable"
+      ],
+      "answerable_expected": false,
+      "answered": false,
+      "correct": true,
+      "fact_recall": null,
+      "citation_correct": null,
+      "retrieval_rank": null,
+      "latency_s": 0.1,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents(\"What is the Kestrel K2's maximum speed underwater?\")"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "neg-03",
+      "tags": [
+        "unanswerable"
+      ],
+      "answerable_expected": false,
+      "answered": true,
+      "correct": false,
+      "fact_recall": null,
+      "citation_correct": null,
+      "retrieval_rank": null,
+      "latency_s": 0.074,
+      "answer": "Paid Time Off Full-time employees receive 22 days of annual leave per calendar year.",
+      "cited_pages": [
+        "halden_employee_handbook.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('How many days of paid bereavement leave do employees get?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-01",
+      "tags": [
+        "identifier"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.071,
+      "answer": "Error VPN-417 means the device certificate has expired; renew it in the account portal under Devices, Renew certificate.",
+      "cited_pages": [
+        "halden_it_service_guide.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('What does error VPN-417 mean?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-02",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.085,
+      "answer": "To get deleted files back, open a ticket in category RESTORE.",
+      "cited_pages": [
+        "halden_it_service_guide.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('Which ticket category do I use to get deleted files back?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-03",
+      "tags": [
+        "lexical"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.048,
+      "answer": "After 5 failed sign-in attempts an account is locked for 30 minutes.",
+      "cited_pages": [
+        "halden_it_service_guide.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('What happens after 5 failed sign-in attempts?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-04",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.153,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('My laptop broke. How quickly will I get another one?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-05",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 2,
+      "latency_s": 0.053,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('How fast does IT react when nobody in the company can work?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-06",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.043,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('For how long are copies of my laptop files retained?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-07",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.072,
+      "answer": "After 5 failed sign-in attempts an account is locked for 30 minutes.",
+      "cited_pages": [
+        "halden_it_service_guide.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('When do I lose access to my accounts after I quit?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-08",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.046,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('Who helps with an IT emergency in the middle of the night?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "it-09",
+      "tags": [
+        "identifier"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.061,
+      "answer": "Error VPN-502 means the gateway is overloaded; connect to the secondary gateway gw2.halden.example instead.",
+      "cited_pages": [
+        "halden_it_service_guide.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('What should I do if I see error VPN-502?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "rn-01",
+      "tags": [
+        "identifier"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.037,
+      "answer": "Version 4.2.1 (2026-05-12) Fixes a crash when the battery health screen was opened during a firmware update (issue KF-1187).",
+      "cited_pages": [
+        "kestrel_field_app_release_notes.pdf p2"
+      ],
+      "tool_calls": [
+        "search_documents('Which release fixed issue KF-1187?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "rn-02",
+      "tags": [
+        "identifier"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": true,
+      "retrieval_rank": 2,
+      "latency_s": 0.04,
+      "answer": "Known issue: on iOS 17 the live stream may stop after 20 minutes (issue KF-1150).",
+      "cited_pages": [
+        "kestrel_field_app_release_notes.pdf p3"
+      ],
+      "tool_calls": [
+        "search_documents('What is the workaround for KF-1150?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "rn-03",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.044,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('Can the app keep maps for flying without an internet connection, and how much?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "rn-04",
+      "tags": [
+        "paraphrase"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 3,
+      "latency_s": 0.038,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('In which version could pilots first load areas where flying is forbidden?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "inv-03",
+      "tags": [
+        "identifier"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 2,
+      "latency_s": 0.039,
+      "answer": "INVOICE INV-2043 Vendor: Ledgerly Software Bill to: Halden Robotics, 12 Fjord Street, Example City Invoice number: INV-2043 Invoice date: 2026-06-18 Due date: 2026-07-18 Description Qty Unit price Amount Ledgerly Expense annual licence (per seat) 85 $48.00 $4,080.00 Onboarding workshop 1 $650.00 $650.00 Subtotal: $4,730.00 Tax (8%): $378.40 Total due: $5,108.40",
+      "cited_pages": [
+        "invoice_INV-2043.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('What is the total due on invoice INV-2043?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "inv-04",
+      "tags": [
+        "identifier"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 2,
+      "latency_s": 0.04,
+      "answer": "INVOICE INV-2043 Vendor: Ledgerly Software Bill to: Halden Robotics, 12 Fjord Street, Example City Invoice number: INV-2043 Invoice date: 2026-06-18 Due date: 2026-07-18 Description Qty Unit price Amount Ledgerly Expense annual licence (per seat) 85 $48.00 $4,080.00 Onboarding workshop 1 $650.00 $650.00 Subtotal: $4,730.00 Tax (8%): $378.40 Total due: $5,108.40",
+      "cited_pages": [
+        "invoice_INV-2043.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('How many seats are billed on INV-2043?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "k2-06",
+      "tags": [
+        "multi-page"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": false,
+      "fact_recall": 0.5,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.049,
+      "answer": "Maximum flight time is 41 minutes with the standard battery, and maximum horizontal speed is 72 km/h.",
+      "cited_pages": [
+        "kestrel_k2_spec_sheet.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('What is the K2 battery capacity, and what is its maximum flight time?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hb-14",
+      "tags": [
+        "multi-page"
+      ],
+      "answerable_expected": true,
+      "answered": false,
+      "correct": false,
+      "fact_recall": 0.0,
+      "citation_correct": false,
+      "retrieval_rank": 1,
+      "latency_s": 0.22,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('How much is the monthly internet reimbursement, and what is the yearly learning budget?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flt-01",
+      "tags": [
+        "filtered"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.034,
+      "answer": "INVOICE INV-2043 Vendor: Ledgerly Software Bill to: Halden Robotics, 12 Fjord Street, Example City Invoice number: INV-2043 Invoice date: 2026-06-18 Due date: 2026-07-18 Description Qty Unit price Amount Ledgerly Expense annual licence (per seat) 85 $48.00 $4,080.00 Onboarding workshop 1 $650.00 $650.00 Subtotal: $4,730.00 Tax (8%): $378.40 Total due: $5,108.40",
+      "cited_pages": [
+        "invoice_INV-2043.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('What is the total due?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flt-02",
+      "tags": [
+        "filtered"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.057,
+      "answer": "INVOICE INV-2041 Vendor: Brightline Office Supply Bill to: Halden Robotics, 12 Fjord Street, Example City Invoice number: INV-2041 Invoice date: 2026-03-14 Due date: 2026-04-13 Description Qty Unit price Amount Ergonomic office chair 4 $289.00 $1,156.00 Standing desk frame 2 $410.50 $821.00 Monitor arm 6 $74.25 $445.50 Subtotal: $2,422.50 Tax (8%): $193.80 Total due: $2,616.30",
+      "cited_pages": [
+        "invoice_INV-2041.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('Who is the vendor?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flt-03",
+      "tags": [
+        "filtered"
+      ],
+      "answerable_expected": true,
+      "answered": true,
+      "correct": true,
+      "fact_recall": 1.0,
+      "citation_correct": true,
+      "retrieval_rank": 1,
+      "latency_s": 0.169,
+      "answer": "P3 (a single user is affected): first response within 1 business day.",
+      "cited_pages": [
+        "halden_it_service_guide.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('What is the first response time for an issue that affects a single user?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "neg-04",
+      "tags": [
+        "unanswerable"
+      ],
+      "answerable_expected": false,
+      "answered": false,
+      "correct": true,
+      "fact_recall": null,
+      "citation_correct": null,
+      "retrieval_rank": null,
+      "latency_s": 0.043,
+      "answer": "The documents do not appear to answer this.",
+      "cited_pages": [],
+      "tool_calls": [
+        "search_documents('What is the password for the guest Wi-Fi network?')"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "neg-05",
+      "tags": [
+        "unanswerable"
+      ],
+      "answerable_expected": false,
+      "answered": true,
+      "correct": false,
+      "fact_recall": null,
+      "citation_correct": null,
+      "retrieval_rank": null,
+      "latency_s": 0.092,
+      "answer": "Kestrel Field App - Release Notes The Kestrel Field app is fictional and is used to fly the Kestrel K2 drone.",
+      "cited_pages": [
+        "kestrel_field_app_release_notes.pdf p1"
+      ],
+      "tool_calls": [
+        "search_documents('Which app release added support for the Kestrel K3?')"
+      ],
+      "warnings": []
+    }
+  ]
+}

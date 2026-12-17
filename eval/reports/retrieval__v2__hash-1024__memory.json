@@ -1,0 +1,927 @@
+{
+  "meta": {
+    "golden_version": "v2",
+    "run_at": "2026-12-17T05:38:01+00:00",
+    "git_commit": "b89c009",
+    "embedding": "hash-1024",
+    "store": "memory",
+    "keyword_backend": "BM25 (in-memory)",
+    "depth": 10,
+    "candidate_k": 20,
+    "rrf_k": 60,
+    "latency_repeats": 5,
+    "documents": 7,
+    "pages": 19,
+    "questions": 40
+  },
+  "configs": {
+    "dense": {
+      "options": {
+        "mode": "dense",
+        "reranker": "none",
+        "rewrite_query": false
+      },
+      "summary": {
+        "n": 40,
+        "recall@1": 0.562,
+        "recall@3": 0.7,
+        "recall@5": 0.775,
+        "mrr": 0.658,
+        "ndcg@5": 0.68
+      },
+      "by_tag": {
+        "filtered": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "identifier": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "lexical": {
+          "n": 14,
+          "recall@1": 0.571,
+          "recall@3": 0.786,
+          "recall@5": 0.786,
+          "mrr": 0.667,
+          "ndcg@5": 0.697
+        },
+        "multi-page": {
+          "n": 2,
+          "recall@1": 0.25,
+          "recall@3": 0.5,
+          "recall@5": 0.5,
+          "mrr": 0.5,
+          "ndcg@5": 0.5
+        },
+        "ocr": {
+          "n": 1,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "paraphrase": {
+          "n": 13,
+          "recall@1": 0.308,
+          "recall@3": 0.462,
+          "recall@5": 0.692,
+          "mrr": 0.46,
+          "ndcg@5": 0.494
+        },
+        "table": {
+          "n": 2,
+          "recall@1": 0.0,
+          "recall@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "latency_ms": {
+        "p50": 0.24,
+        "p95": 0.36
+      }
+    },
+    "keyword": {
+      "options": {
+        "mode": "keyword",
+        "reranker": "none",
+        "rewrite_query": false
+      },
+      "summary": {
+        "n": 40,
+        "recall@1": 0.85,
+        "recall@3": 0.925,
+        "recall@5": 0.975,
+        "mrr": 0.917,
+        "ndcg@5": 0.928
+      },
+      "by_tag": {
+        "filtered": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "identifier": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "lexical": {
+          "n": 14,
+          "recall@1": 0.929,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.964,
+          "ndcg@5": 0.974
+        },
+        "multi-page": {
+          "n": 2,
+          "recall@1": 0.5,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "ocr": {
+          "n": 1,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "paraphrase": {
+          "n": 13,
+          "recall@1": 0.692,
+          "recall@3": 0.769,
+          "recall@5": 0.923,
+          "mrr": 0.782,
+          "ndcg@5": 0.807
+        },
+        "table": {
+          "n": 2,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "latency_ms": {
+        "p50": 0.06,
+        "p95": 0.1
+      }
+    },
+    "hybrid": {
+      "options": {
+        "mode": "hybrid",
+        "reranker": "none",
+        "rewrite_query": false
+      },
+      "summary": {
+        "n": 40,
+        "recall@1": 0.75,
+        "recall@3": 0.9,
+        "recall@5": 1.0,
+        "mrr": 0.857,
+        "ndcg@5": 0.893
+      },
+      "by_tag": {
+        "filtered": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "identifier": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "lexical": {
+          "n": 14,
+          "recall@1": 0.714,
+          "recall@3": 0.929,
+          "recall@5": 1.0,
+          "mrr": 0.827,
+          "ndcg@5": 0.871
+        },
+        "multi-page": {
+          "n": 2,
+          "recall@1": 0.5,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "ocr": {
+          "n": 1,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "paraphrase": {
+          "n": 13,
+          "recall@1": 0.692,
+          "recall@3": 0.846,
+          "recall@5": 1.0,
+          "mrr": 0.804,
+          "ndcg@5": 0.852
+        },
+        "table": {
+          "n": 2,
+          "recall@1": 0.0,
+          "recall@3": 0.0,
+          "recall@5": 1.0,
+          "mrr": 0.25,
+          "ndcg@5": 0.431
+        }
+      },
+      "latency_ms": {
+        "p50": 0.3,
+        "p95": 0.43
+      }
+    },
+    "dense+rerank": {
+      "options": {
+        "mode": "dense",
+        "reranker": "lexical",
+        "rewrite_query": false
+      },
+      "summary": {
+        "n": 40,
+        "recall@1": 0.825,
+        "recall@3": 0.95,
+        "recall@5": 1.0,
+        "mrr": 0.899,
+        "ndcg@5": 0.924
+      },
+      "by_tag": {
+        "filtered": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "identifier": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "lexical": {
+          "n": 14,
+          "recall@1": 0.929,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.952,
+          "ndcg@5": 0.964
+        },
+        "multi-page": {
+          "n": 2,
+          "recall@1": 0.5,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "ocr": {
+          "n": 1,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "paraphrase": {
+          "n": 13,
+          "recall@1": 0.692,
+          "recall@3": 0.846,
+          "recall@5": 1.0,
+          "mrr": 0.791,
+          "ndcg@5": 0.842
+        },
+        "table": {
+          "n": 2,
+          "recall@1": 0.5,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.667,
+          "ndcg@5": 0.75
+        }
+      },
+      "latency_ms": {
+        "p50": 1.42,
+        "p95": 1.58
+      }
+    },
+    "hybrid+rerank": {
+      "options": {
+        "mode": "hybrid",
+        "reranker": "lexical",
+        "rewrite_query": false
+      },
+      "summary": {
+        "n": 40,
+        "recall@1": 0.85,
+        "recall@3": 0.95,
+        "recall@5": 1.0,
+        "mrr": 0.915,
+        "ndcg@5": 0.936
+      },
+      "by_tag": {
+        "filtered": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "identifier": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "lexical": {
+          "n": 14,
+          "recall@1": 0.929,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.952,
+          "ndcg@5": 0.964
+        },
+        "multi-page": {
+          "n": 2,
+          "recall@1": 0.5,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "ocr": {
+          "n": 1,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "paraphrase": {
+          "n": 13,
+          "recall@1": 0.692,
+          "recall@3": 0.846,
+          "recall@5": 1.0,
+          "mrr": 0.791,
+          "ndcg@5": 0.842
+        },
+        "table": {
+          "n": 2,
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "latency_ms": {
+        "p50": 1.55,
+        "p95": 1.77
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "hb-01",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-02",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-03",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-04",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-05",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": null,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-06",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-07",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 8,
+        "keyword": 6,
+        "hybrid": 4,
+        "dense+rerank": 4,
+        "hybrid+rerank": 4
+      }
+    },
+    {
+      "id": "hb-08",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-09",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": null,
+        "keyword": 2,
+        "hybrid": 3,
+        "dense+rerank": 3,
+        "hybrid+rerank": 3
+      }
+    },
+    {
+      "id": "hb-10",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 4,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-11",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 3,
+        "keyword": 1,
+        "hybrid": 2,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-12",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 2,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-13",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "k2-01",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "k2-02",
+      "tags": [
+        "table",
+        "lexical"
+      ],
+      "configs": {
+        "dense": null,
+        "keyword": 1,
+        "hybrid": 4,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "k2-03",
+      "tags": [
+        "table"
+      ],
+      "configs": {
+        "dense": null,
+        "keyword": 1,
+        "hybrid": 4,
+        "dense+rerank": 3,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "k2-04",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "k2-05",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 2,
+        "keyword": 1,
+        "hybrid": 2,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "inv-01",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "inv-02",
+      "tags": [
+        "ocr"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "it-01",
+      "tags": [
+        "identifier"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "it-02",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "it-03",
+      "tags": [
+        "lexical"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "it-04",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 4,
+        "keyword": 1,
+        "hybrid": 2,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "it-05",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 6,
+        "keyword": 4,
+        "hybrid": 2,
+        "dense+rerank": 3,
+        "hybrid+rerank": 3
+      }
+    },
+    {
+      "id": "it-06",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 4,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "it-07",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 2,
+        "keyword": 2,
+        "hybrid": 1,
+        "dense+rerank": 2,
+        "hybrid+rerank": 2
+      }
+    },
+    {
+      "id": "it-08",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 10,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "it-09",
+      "tags": [
+        "identifier"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "rn-01",
+      "tags": [
+        "identifier"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "rn-02",
+      "tags": [
+        "identifier"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "rn-03",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": 3,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "rn-04",
+      "tags": [
+        "paraphrase"
+      ],
+      "configs": {
+        "dense": null,
+        "keyword": 4,
+        "hybrid": 5,
+        "dense+rerank": 5,
+        "hybrid+rerank": 5
+      }
+    },
+    {
+      "id": "inv-03",
+      "tags": [
+        "identifier"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "inv-04",
+      "tags": [
+        "identifier"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "k2-06",
+      "tags": [
+        "multi-page"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "hb-14",
+      "tags": [
+        "multi-page"
+      ],
+      "configs": {
+        "dense": null,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "flt-01",
+      "tags": [
+        "filtered"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "flt-02",
+      "tags": [
+        "filtered"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    },
+    {
+      "id": "flt-03",
+      "tags": [
+        "filtered"
+      ],
+      "configs": {
+        "dense": 1,
+        "keyword": 1,
+        "hybrid": 1,
+        "dense+rerank": 1,
+        "hybrid+rerank": 1
+      }
+    }
+  ]
+}
