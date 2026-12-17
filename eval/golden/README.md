@@ -7,6 +7,14 @@ A version directory is **immutable once results have been reported against it**.
 question or add new ones, copy `v1/` to `v2/`, edit there, and say so in the changelog below.
 That keeps old reports comparable with the data they were measured on.
 
+## Files in a version
+
+| file | content |
+|---|---|
+| `documents.jsonl` | the corpus the version is measured on: `filename`, and optional `doc_type` / `doc_date` metadata given to the ingest (used by retrieval filters) |
+| `questions.jsonl` | the questions (fields below) |
+| `invoices.jsonl` | expected field values for the structured invoice extraction |
+
 ## v1 (23 questions, 2 invoices)
 
 `questions.jsonl`, one JSON object per line:
@@ -18,7 +26,8 @@ That keeps old reports comparable with the data they were measured on.
 | `doc`, `pages` | where the answer is (1-based pages). Used for retrieval metrics. |
 | `answerable`   | `false` for questions the documents cannot answer (the agent should refuse) |
 | `must_include` | key facts that a correct answer must contain (case-insensitive; `$` and `,` ignored) |
-| `tags`         | `lexical` (question reuses document wording), `paraphrase` (it does not), `table`, `ocr` (answer only exists in the scanned PDF), `unanswerable` |
+| `tags`         | `lexical` (question reuses document wording), `paraphrase` (it does not), `table`, `ocr` (answer only exists in the scanned PDF), `unanswerable`; v2 adds `identifier`, `multi-page`, `filtered` |
+| `filters`      | v2 only, optional: metadata filters applied to retrieval and to the agent (`doc_types`, `date_from`, `date_to`) |
 
 `invoices.jsonl`: expected field values for the structured invoice extraction.
 
@@ -26,5 +35,29 @@ Composition: 13 handbook questions, 5 spec-sheet questions, 2 invoice questions 
 3 unanswerable. 6 of the 20 answerable questions are paraphrased on purpose, to show the
 difference between lexical and semantic retrieval.
 
+## v2 (45 questions, 3 invoices, 7 documents)
+
+A superset of v1, made to test retrieval rather than answering: v1's 23 questions unchanged,
+plus 22 new ones over three new synthetic documents (an IT service desk guide that shares
+vocabulary with the handbook, app release notes full of version numbers and issue ids, and a
+third invoice):
+
+| tag | new questions | what it probes |
+|---|---|---|
+| `identifier` | 6 | exact codes and ids (`VPN-417`, `KF-1187`, `INV-2043`), where keyword search should help |
+| `paraphrase` | 7 | different words than the document, where dense search should help |
+| `lexical` | 2 | question reuses the document's wording |
+| `multi-page` | 2 | the answer needs two pages (recall@k is not just hit@k) |
+| `filtered` | 3 | the question is ambiguous without its metadata filter (e.g. "What is the total due?" for invoices dated June 2026) |
+| `unanswerable` | 2 | no document answers it |
+
+40 of the 45 questions are answerable. The metadata (`doc_type`, `doc_date`) is assigned in
+`documents.jsonl` as a document management system would, it is not extracted from the PDFs.
+The same caveat as v1 applies, more so: the questions were written by the person who built the
+retrieval code, after seeing the documents.
+
 ## Changelog
 - v1 (2026-12-16): initial set.
+- v1 (2026-12-17): added `documents.jsonl`, listing the 4 PDFs v1 was always measured on (the
+  samples directory now holds more). No question or expected value changed.
+- v2 (2026-12-17): v1 plus 22 questions and 1 invoice over 3 new documents; document metadata.
