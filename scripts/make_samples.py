@@ -4,10 +4,17 @@ Every company, product, person and number in these documents is invented.
 Run:  uv run python scripts/make_samples.py
 
 Outputs (in data/samples/):
-  halden_employee_handbook.pdf   6 pages, text layer
-  kestrel_k2_spec_sheet.pdf      3 pages, text layer, includes a table
-  invoice_INV-2041.pdf           1 page, text layer
-  invoice_INV-2042_scanned.pdf   1 page, image only (simulated scan, needs OCR)
+  halden_employee_handbook.pdf         6 pages, text layer
+  kestrel_k2_spec_sheet.pdf            3 pages, text layer, includes a table
+  invoice_INV-2041.pdf                 1 page, text layer
+  invoice_INV-2042_scanned.pdf         1 page, image only (simulated scan, needs OCR)
+  added for golden set v2 (retrieval eval):
+  halden_it_service_guide.pdf          4 pages, text layer; shares vocabulary with the handbook
+  kestrel_field_app_release_notes.pdf  3 pages, text layer; version numbers and issue ids
+  invoice_INV-2043.pdf                 1 page, text layer
+
+Existing files are left untouched, so document ids (content hashes) stay stable: the text PDFs
+are byte-for-byte reproducible, but the simulated scan is not. Delete a file to regenerate it.
 """
 
 from __future__ import annotations
@@ -199,6 +206,102 @@ def invoice(
     _build(path, [page])
 
 
+def it_service_guide() -> None:
+    pages = [
+        [
+            Paragraph("Halden Robotics IT Service Desk Guide", H1),
+            p("Version 1.4, published 2026-05-20. Halden Robotics is a fictional company."),
+            Paragraph("1. Contacting the Service Desk", H2),
+            p(
+                "The IT service desk is reachable at helpdesk@halden.example or on extension 4400. "
+                "It is staffed from 08:00 to 18:00 on weekdays. Outside those hours, urgent outages are "
+                "handled by the on-call engineer, who is paged through the emergency line +00 555 0199."
+            ),
+            Paragraph("2. Ticket Priorities", H2),
+            p(
+                "P1 (company-wide outage): first response within 15 minutes, resolution target 4 hours. "
+                "P2 (a whole team is blocked): first response within 1 hour. "
+                "P3 (a single user is affected): first response within 1 business day. "
+                "P4 (requests and questions): first response within 3 business days."
+            ),
+        ],
+        [
+            Paragraph("3. Accounts and Sign-in", H2),
+            p(
+                "Password resets are self-service in the account portal at id.halden.example. "
+                "After 5 failed sign-in attempts an account is locked for 30 minutes. "
+                "Hardware security keys are issued to all engineers."
+            ),
+            Paragraph("4. VPN", H2),
+            p(
+                "The VPN client is Tunnelbird. Error VPN-417 means the device certificate has expired; "
+                "renew it in the account portal under Devices, Renew certificate. "
+                "Error VPN-502 means the gateway is overloaded; connect to the secondary gateway "
+                "gw2.halden.example instead."
+            ),
+        ],
+        [
+            Paragraph("5. Laptops", H2),
+            p(
+                "The standard engineering laptop is the Corvane X14 with 32 GB of RAM. "
+                "Laptops are refreshed every 36 months. A damaged laptop is replaced from the spare pool "
+                "within 2 business days. Installing software that is not in the catalogue requires a "
+                "ticket in category SW-REQ."
+            ),
+            Paragraph("6. Backups", H2),
+            p(
+                "Home folders on company laptops are backed up nightly at 02:00. Backups are kept for "
+                "90 days. To get deleted files back, open a ticket in category RESTORE."
+            ),
+        ],
+        [
+            Paragraph("7. Leaving the Company", H2),
+            p(
+                "Accounts are disabled at 17:00 on the employee's last working day. "
+                "Company laptops must be returned within 5 working days; an unreturned laptop is charged "
+                "to the departing employee at its residual value."
+            ),
+        ],
+    ]
+    _build(OUT / "halden_it_service_guide.pdf", pages)
+
+
+def release_notes() -> None:
+    pages = [
+        [
+            Paragraph("Kestrel Field App - Release Notes", H1),
+            p("The Kestrel Field app is fictional and is used to fly the Kestrel K2 drone."),
+            Paragraph("Version 4.3.0 (2026-07-01)", H2),
+            p(
+                "Adds automatic waypoint missions for bridge inspection. Adds export of thermal images "
+                "in radiometric JPEG (R-JPEG) format. The minimum supported Android version is now "
+                "Android 12."
+            ),
+        ],
+        [
+            Paragraph("Version 4.2.1 (2026-05-12)", H2),
+            p(
+                "Fixes a crash when the battery health screen was opened during a firmware update "
+                "(issue KF-1187). Fixes the thermal colour palette not being kept between sessions "
+                "(issue KF-1203). Improves map tile caching for offline use: up to 2 GB of map tiles "
+                "can now be stored on the device."
+            ),
+        ],
+        [
+            Paragraph("Version 4.2.0 (2026-04-08)", H2),
+            p(
+                "Introduces geofencing: no-fly zones can be imported from KML files. Adds live "
+                "streaming to RTMP servers at up to 1080p."
+            ),
+            p(
+                "Known issue: on iOS 17 the live stream may stop after 20 minutes (issue KF-1150). "
+                "Workaround: restart the stream from the camera menu."
+            ),
+        ],
+    ]
+    _build(OUT / "kestrel_field_app_release_notes.pdf", pages)
+
+
 def simulate_scan(src: Path, dst: Path, seed: int = 7) -> None:
     """Render a PDF page to an image, degrade it like a scanner would, save as image-only PDF."""
     rng = random.Random(seed)
@@ -217,38 +320,66 @@ def simulate_scan(src: Path, dst: Path, seed: int = 7) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    handbook()
-    spec_sheet()
-    invoice(
-        OUT / "invoice_INV-2041.pdf",
-        vendor="Brightline Office Supply",
-        number="INV-2041",
-        date="2026-03-14",
-        due="2026-04-13",
-        tax_rate=0.08,
-        items=[
-            ("Ergonomic office chair", 4, 289.00),
-            ("Standing desk frame", 2, 410.50),
-            ("Monitor arm", 6, 74.25),
-        ],
-    )
-    tmp = OUT / "_tmp_inv_2042.pdf"
-    invoice(
-        tmp,
-        vendor="Corvid Cloud Services",
-        number="INV-2042",
-        date="2026-04-02",
-        due="2026-05-02",
-        tax_rate=0.0,
-        items=[
-            ("Managed Postgres instance (April)", 1, 640.00),
-            ("Object storage, 2 TB", 2, 46.00),
-            ("Support plan", 1, 199.00),
-        ],
-    )
-    simulate_scan(tmp, OUT / "invoice_INV-2042_scanned.pdf")
+
+    def missing(name: str) -> bool:
+        if (OUT / name).exists():
+            print(f"kept  data/samples/{name} (delete it to regenerate)")
+            return False
+        return True
+
+    if missing("halden_employee_handbook.pdf"):
+        handbook()
+    if missing("kestrel_k2_spec_sheet.pdf"):
+        spec_sheet()
+    if missing("invoice_INV-2041.pdf"):
+        invoice(
+            OUT / "invoice_INV-2041.pdf",
+            vendor="Brightline Office Supply",
+            number="INV-2041",
+            date="2026-03-14",
+            due="2026-04-13",
+            tax_rate=0.08,
+            items=[
+                ("Ergonomic office chair", 4, 289.00),
+                ("Standing desk frame", 2, 410.50),
+                ("Monitor arm", 6, 74.25),
+            ],
+        )
+    if missing("invoice_INV-2042_scanned.pdf"):
+        tmp = OUT / "_tmp_inv_2042.pdf"
+        invoice(
+            tmp,
+            vendor="Corvid Cloud Services",
+            number="INV-2042",
+            date="2026-04-02",
+            due="2026-05-02",
+            tax_rate=0.0,
+            items=[
+                ("Managed Postgres instance (April)", 1, 640.00),
+                ("Object storage, 2 TB", 2, 46.00),
+                ("Support plan", 1, 199.00),
+            ],
+        )
+        simulate_scan(tmp, OUT / "invoice_INV-2042_scanned.pdf")
+    if missing("halden_it_service_guide.pdf"):
+        it_service_guide()
+    if missing("kestrel_field_app_release_notes.pdf"):
+        release_notes()
+    if missing("invoice_INV-2043.pdf"):
+        invoice(
+            OUT / "invoice_INV-2043.pdf",
+            vendor="Ledgerly Software",
+            number="INV-2043",
+            date="2026-06-18",
+            due="2026-07-18",
+            tax_rate=0.08,
+            items=[
+                ("Ledgerly Expense annual licence (per seat)", 85, 48.00),
+                ("Onboarding workshop", 1, 650.00),
+            ],
+        )
     for f in sorted(OUT.glob("*.pdf")):
-        print(f"wrote {f.relative_to(OUT.parents[1])}")
+        print(f"have  {f.relative_to(OUT.parents[1])}")
 
 
 if __name__ == "__main__":

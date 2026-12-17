@@ -10,8 +10,7 @@ from __future__ import annotations
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import BaseModel, Field
 
-from docagent.embeddings import Embedder
-from docagent.store.base import DocumentStore
+from docagent.retrieval.retriever import RetrievalOptions, Retriever
 
 MAX_PAGE_CHARS = 4000  # keep a single read_page result from flooding the context window
 
@@ -29,7 +28,7 @@ class Evidence(BaseModel):
 
 
 class SearchDocumentsArgs(BaseModel):
-    """Semantic search over the ingested documents. Returns the most relevant passages."""
+    """Search the ingested documents. Returns the most relevant passages."""
 
     query: str = Field(description="What to look for. Rephrase the question with likely document wording.")
 
@@ -60,13 +59,24 @@ def tool_specs() -> list[dict]:
 
 
 class Toolbox:
-    """Executes tool calls against the store and assigns evidence ids."""
+    """Executes tool calls against the retriever and store, and assigns evidence ids.
 
-    def __init__(self, store: DocumentStore, embedder: Embedder, top_k: int, doc_ids: list[str] | None):
-        self.store = store
-        self.embedder = embedder
-        self.top_k = top_k
-        self.doc_ids = doc_ids or None
+    Every search uses the same retrieval options (mode, filters, reranking) as the request.
+    Query rewriting, if enabled, applies only to the first search with the user's question;
+    the agent's own searches are already reworded by the model.
+    """
+
+    def __init__(self, retriever: Retriever, options: RetrievalOptions):
+        self.retriever = retriever
+        self.store = retriever.store
+        self.options = options
+        self.filters = options.filters
+        self.rewritten: list[str] = []  # rewritten queries, for the tool log
+
+    def initial_search(self, question: str) -> tuple[str, list[Evidence]]:
+        result = self.retriever.retrieve(question, self.options)
+        self.rewritten = result.queries[1:]
+        return self._format_hits(result.hits, {})
 
     def run(self, name: str, args: dict, known: dict[str, Evidence]) -> tuple[str, list[Evidence]]:
         """Run one tool. Returns (text for the model, newly created evidence)."""
@@ -81,7 +91,10 @@ class Toolbox:
         return self.read_page(parsed.filename, parsed.page, known)
 
     def search(self, query: str, known: dict[str, Evidence]) -> tuple[str, list[Evidence]]:
-        hits = self.store.search(self.embedder.embed_query(query), self.top_k, self.doc_ids)
+        options = self.options.model_copy(update={"rewrite": False})
+        return self._format_hits(self.retriever.retrieve(query, options).hits, known)
+
+    def _format_hits(self, hits, known: dict[str, Evidence]) -> tuple[str, list[Evidence]]:
         if not hits:
             return "No matching passages found.", []
         items = [(h.chunk.id, h.chunk.doc_id, h.chunk.filename, h.chunk.page_no, h.chunk.text) for h in hits]
@@ -89,8 +102,8 @@ class Toolbox:
 
     def read_page(self, filename: str, page: int, known: dict[str, Evidence]) -> tuple[str, list[Evidence]]:
         docs = [d for d in self.store.list_documents() if d.filename == filename]
-        if self.doc_ids:
-            docs = [d for d in docs if d.id in self.doc_ids]
+        if self.filters is not None:  # the agent may only read documents the request allows
+            docs = [d for d in docs if self.filters.matches(d)]
         if not docs:
             return f"Error: no document named {filename!r}.", []
         doc = docs[0]

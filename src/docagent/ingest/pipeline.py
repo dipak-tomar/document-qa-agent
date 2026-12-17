@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from datetime import date
 
 from pydantic import BaseModel
 
@@ -22,11 +23,21 @@ class IngestResult(BaseModel):
 
 
 def ingest_pdf(
-    data: bytes, filename: str, *, store: DocumentStore, embedder: Embedder, settings: Settings
+    data: bytes,
+    filename: str,
+    *,
+    store: DocumentStore,
+    embedder: Embedder,
+    settings: Settings,
+    doc_type: str | None = None,
+    doc_date: date | None = None,
 ) -> IngestResult:
     sha256 = hashlib.sha256(data).hexdigest()
-    # Idempotent: the same bytes uploaded twice map to the same document.
+    # Idempotent: the same bytes uploaded twice map to the same document. Metadata sent with a
+    # re-upload replaces the stored metadata (that is how metadata is corrected).
     if existing := store.find_by_sha256(sha256):
+        if (doc_type or doc_date) and (existing.doc_type, existing.doc_date) != (doc_type, doc_date):
+            existing = store.set_metadata(existing.id, doc_type, doc_date)
         return IngestResult(document=existing, num_chunks=0, already_ingested=True)
 
     pages, warnings = extract_pages(
@@ -42,6 +53,8 @@ def ingest_pdf(
         sha256=sha256,
         num_pages=len(pages),
         ocr_pages=[p.page_no for p in pages if p.ocr],
+        doc_type=doc_type,
+        doc_date=doc_date,
     )
     chunks: list[Chunk] = []
     for page in pages:

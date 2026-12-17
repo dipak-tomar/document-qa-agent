@@ -141,3 +141,48 @@ def test_tools_are_bound_under_the_names_the_dispatcher_expects():
     bound = ChatOpenAI(model="gpt-4o-mini", api_key="not-used").bind_tools(tool_specs())
     assert [t["function"]["name"] for t in bound.kwargs["tools"]] == list(TOOL_SCHEMAS)
     assert "query" in tool_specs()[0]["function"]["parameters"]["properties"]
+
+
+def test_rewritten_query_is_searched_and_logged(service):
+    from docagent.service import DocAgentService as Svc
+    from tests.conftest import offline_settings
+
+    rewrite = AIMessage(
+        content="",
+        tool_calls=[{"name": "RewrittenQuery", "args": {"query": "parental leave weeks"}, "id": "r"}],
+    )
+    model = ScriptedChatModel(responses=[rewrite, AIMessage(content="DONE")])
+    svc = Svc(
+        offline_settings(query_rewrite=True),
+        store=service.store,
+        embedder=service.embedder,
+        model=model,
+        answerer=ExtractiveAnswerer(),
+    )
+    answer = svc.ask("How long can new parents stay home?")
+    assert answer.tool_calls[:2] == [
+        "search_documents('How long can new parents stay home?')",
+        "rewrite_query -> 'parental leave weeks'",
+    ]
+    assert model.calls == 2  # one rewrite (first search only), one agent step
+
+
+def test_read_page_respects_the_request_filters(service):
+    k2 = next(d for d in service.list_documents() if d.filename.startswith("kestrel"))
+    model = ScriptedChatModel(
+        responses=[
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "read_page",
+                        "id": "c1",
+                        "args": {"filename": "halden_employee_handbook.pdf", "page": 6},
+                    }
+                ],
+            ),
+            AIMessage(content="DONE"),
+        ]
+    )
+    answer = _service(service, model=model).ask("What is the 401(k) match?", doc_ids=[k2.id])
+    assert all(c.doc_id == k2.id for c in answer.citations)

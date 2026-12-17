@@ -72,3 +72,45 @@ def test_empty_api_key_setting_disables_auth_instead_of_accepting_empty_key():
 
     assert offline_settings(api_key="").api_key is None
     assert offline_settings(api_key="  ").api_key is None
+
+
+def test_upload_with_metadata_and_filtered_search(client, sample_bytes):
+    files = {"file": ("invoice_INV-2043.pdf", sample_bytes("invoice_INV-2043.pdf"), "application/pdf")}
+    created = client.post("/documents", files=files, data={"doc_type": "invoice", "doc_date": "2026-06-18"})
+    assert created.status_code == 201
+    doc = created.json()["document"]
+    assert doc["doc_type"] == "invoice" and doc["doc_date"] == "2026-06-18"
+    bad_date = client.post("/documents", files=files, data={"doc_date": "18/06/2026"})
+    assert bad_date.status_code == 422
+
+    body = {"query": "total due", "filters": {"doc_types": ["invoice"], "date_from": "2026-06-01"}}
+    for mode in ("dense", "keyword", "hybrid"):
+        r = client.post("/search", json={**body, "retrieval_mode": mode, "reranker": "lexical", "top_k": 3})
+        assert r.status_code == 200, r.text
+        hits = r.json()["hits"]
+        assert hits and {h["filename"] for h in hits} == {"invoice_INV-2043.pdf"}
+        assert r.json()["queries"] == ["total due"]
+
+
+def test_ask_accepts_retrieval_options(client):
+    r = client.post(
+        "/ask",
+        json={
+            "question": "What is the maximum flight time of the Kestrel K2?",
+            "retrieval_mode": "hybrid",
+            "reranker": "lexical",
+            "filters": {"doc_ids": None, "doc_types": None},
+        },
+    )
+    assert r.status_code == 200 and "41 minutes" in r.json()["answer"]
+
+
+def test_retrieval_option_errors(client):
+    # an LLM reranker without an LLM is a client error, not a 500
+    r = client.post("/search", json={"query": "leave", "reranker": "llm"})
+    assert r.status_code == 400 and "needs an LLM" in r.json()["detail"]
+    assert client.post("/ask", json={"question": "leave?", "rewrite_query": True}).status_code == 400
+    assert client.post("/search", json={"query": "leave", "retrieval_mode": "sparse"}).status_code == 422
+    bad_range = {"query": "leave", "filters": {"date_from": "2026-05-01", "date_to": "2026-04-01"}}
+    assert client.post("/search", json=bad_range).status_code == 422
+    assert client.post("/search", json={"query": "x", "filters": {"doc_ids": ["nope"]}}).status_code == 404

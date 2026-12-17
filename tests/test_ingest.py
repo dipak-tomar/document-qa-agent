@@ -66,7 +66,7 @@ def test_ingest_is_idempotent(service, sample_bytes):
 
 
 def test_chunk_ids_map_to_pages(service):
-    hits = service.store.search(service.embedder.embed_query("401(k) match"), top_k=1)
+    hits = service.store.dense_search(service.embedder.embed_query("401(k) match"), top_k=1)
     chunk = hits[0].chunk
     assert chunk.filename == "halden_employee_handbook.pdf" and chunk.page_no == 6
     assert chunk.id.startswith(f"{chunk.doc_id}:p6:")

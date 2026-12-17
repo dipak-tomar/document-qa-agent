@@ -6,8 +6,9 @@
                                                               ^           |
                                                               +--(retry)--+
 
-  retrieve  always runs one search with the user's question. Recorded as if the model had
-            called search_documents itself, so even a model that never calls tools gets evidence.
+  retrieve  always runs one search with the user's question (optionally also with a rewritten
+            query, see docagent.retrieval). Recorded as if the model had called search_documents
+            itself, so even a model that never calls tools gets evidence.
   agent     the chat model, with tools bound, decides whether it needs more: a reworded search
             or a full page read. Bounded by settings.max_agent_steps.
   tools     executes tool calls (arguments are schema-validated) and registers evidence ids.
@@ -68,8 +69,10 @@ def build_graph(model: BaseChatModel, toolbox: Toolbox, answerer: Answerer, max_
 
     def retrieve(state: AgentState) -> dict:
         args = {"query": state["question"]}
-        text, new = toolbox.run("search_documents", args, {})
+        text, new = toolbox.initial_search(state["question"])
         call = {"name": "search_documents", "args": args, "id": "call_initial"}
+        calls = [f"search_documents({state['question']!r})"]
+        calls += [f"rewrite_query -> {q!r}" for q in toolbox.rewritten]
         return {
             "messages": [
                 HumanMessage(state["question"]),
@@ -77,7 +80,7 @@ def build_graph(model: BaseChatModel, toolbox: Toolbox, answerer: Answerer, max_
                 ToolMessage(text, tool_call_id="call_initial", name="search_documents"),
             ],
             "evidence": {e.sid: e for e in new},
-            "tool_log": [f"search_documents({state['question']!r})"],
+            "tool_log": calls,
             "steps": 0,
             "attempts": 0,
         }

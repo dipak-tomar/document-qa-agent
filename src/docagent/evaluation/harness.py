@@ -3,9 +3,11 @@
 Everything here is deterministic string/set logic, no LLM-as-judge, so a score means exactly
 what the code below says it means:
 
-Retrieval (answerable questions only; the user's question, top_k chunks, before any agent step)
+Retrieval (answerable questions only; the user's question, top_k chunks, before any agent step,
+with the configured retrieval mode and the question's metadata filters, if any)
   hit@1, hit@k   is a chunk from an expected (document, page) ranked 1st / in the top k?
   MRR            mean of 1/rank of the first relevant chunk (0 if none in the top k)
+  (evaluation/retrieval.py compares retrieval modes in more depth: recall@k, MRR, nDCG, latency)
 
 Answers
   answer_accuracy   answerable questions where the agent answered AND every must_include
@@ -34,6 +36,7 @@ from pathlib import Path
 from docagent.extraction.invoice import LLMInvoiceExtractor, RuleInvoiceExtractor, extract_invoice
 from docagent.ingest.pdf import tesseract_available
 from docagent.llm import DEFAULT_MODELS, OfflineChatModel
+from docagent.models import SearchFilters
 from docagent.service import DocAgentService
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -67,27 +70,43 @@ def load_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def ingest_samples(svc: DocAgentService) -> dict[str, str]:
-    """Ingest every sample PDF; return filename -> doc_id."""
+def load_corpus(version: str) -> list[dict]:
+    """The documents a golden version is measured on, with their metadata
+    (eval/golden/<version>/documents.jsonl: filename, doc_type, doc_date)."""
+    return load_jsonl(GOLDEN_DIR / version / "documents.jsonl")
+
+
+def ingest_samples(svc: DocAgentService, corpus: list[dict] | None = None) -> dict[str, str]:
+    """Ingest the given corpus (default: every sample PDF, no metadata); return filename -> doc_id."""
+    if corpus is None:
+        corpus = [{"filename": pdf.name} for pdf in sorted(SAMPLES_DIR.glob("*.pdf"))]
     ids = {}
-    for pdf in sorted(SAMPLES_DIR.glob("*.pdf")):
-        result = svc.ingest(pdf.read_bytes(), pdf.name)
-        ids[pdf.name] = result.document.id
+    for item in corpus:
+        data = (SAMPLES_DIR / item["filename"]).read_bytes()
+        result = svc.ingest(
+            data, item["filename"], doc_type=item.get("doc_type"), doc_date=item.get("doc_date")
+        )
+        ids[item["filename"]] = result.document.id
     return ids
+
+
+def question_filters(q: dict) -> SearchFilters | None:
+    return SearchFilters.model_validate(q["filters"]) if q.get("filters") else None
 
 
 def evaluate_question(svc: DocAgentService, q: dict) -> QuestionResult:
     expected = {(q["doc"], p) for p in q["pages"]}
+    filters = question_filters(q)
 
     rank = None
-    hits = svc.store.search(svc.embedder.embed_query(q["question"]), svc.settings.top_k)
+    hits = svc.search(q["question"], filters=filters, top_k=svc.settings.top_k).hits
     for i, hit in enumerate(hits, start=1):
         if (hit.chunk.filename, hit.chunk.page_no) in expected:
             rank = i
             break
 
     start = time.perf_counter()
-    answer = svc.ask(q["question"])
+    answer = svc.ask(q["question"], filters=filters)
     latency = time.perf_counter() - start
 
     cited = {(c.filename, c.page) for c in answer.citations}
@@ -196,7 +215,7 @@ def git_commit() -> str:
 
 def run_eval(svc: DocAgentService, version: str = "v1") -> dict:
     golden = GOLDEN_DIR / version
-    doc_ids = ingest_samples(svc)
+    doc_ids = ingest_samples(svc, load_corpus(version))
     questions = load_jsonl(golden / "questions.jsonl")
     results = [evaluate_question(svc, q) for q in questions]
     s = svc.settings
@@ -210,6 +229,9 @@ def run_eval(svc: DocAgentService, version: str = "v1") -> dict:
             "answerer": type(svc.answerer).__name__,
             "embedding": svc.embedder.name,
             "store": s.store,
+            "retrieval_mode": s.retrieval_mode,
+            "reranker": s.reranker,
+            "query_rewrite": s.query_rewrite,
             "top_k": s.top_k,
             "tesseract_available": tesseract_available(),
         },
@@ -228,6 +250,8 @@ def to_markdown(report: dict) -> str:
         f"- run at: {m['run_at']} (commit `{m['git_commit']}`)",
         f"- LLM: `{m['llm_provider']}` / `{m['llm_model']}` (answerer: {m['answerer']})",
         f"- embeddings: `{m['embedding']}`, store: `{m['store']}`, top_k={k}",
+        f"- retrieval: mode `{m.get('retrieval_mode', 'dense')}`, reranker `{m.get('reranker', 'none')}`, "
+        f"query rewrite {m.get('query_rewrite', False)}",
         f"- tesseract available: {m['tesseract_available']}",
         "",
         "| metric | value |",
@@ -265,11 +289,13 @@ def to_markdown(report: dict) -> str:
 
 def write_report(report: dict, out_dir: Path) -> tuple[Path, Path]:
     m = report["meta"]
-    slug = re.sub(
-        r"[^A-Za-z0-9._-]+",
-        "-",
-        f"{m['golden_version']}__{m['llm_provider']}-{m['llm_model']}__{m['embedding']}",
-    )
+    name = f"{m['golden_version']}__{m['llm_provider']}-{m['llm_model']}__{m['embedding']}"
+    # non-default retrieval gets its own file instead of overwriting the default run's report
+    if m.get("retrieval_mode", "dense") != "dense" or m.get("reranker", "none") != "none":
+        name += f"__{m['retrieval_mode']}-rerank-{m['reranker']}"
+    if m.get("query_rewrite"):
+        name += "-rewrite"
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", name)
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path, md_path = out_dir / f"{slug}.json", out_dir / f"{slug}.md"
     json_path.write_text(json.dumps(report, indent=2, default=str) + "\n")

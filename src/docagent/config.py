@@ -15,6 +15,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 LLMProvider = Literal["offline", "ollama", "openai", "anthropic", "openrouter"]
 EmbeddingProvider = Literal["hash", "fastembed", "openai"]
 StoreBackend = Literal["memory", "pgvector"]
+RetrievalMode = Literal["dense", "keyword", "hybrid"]
+RerankerName = Literal["none", "lexical", "llm"]
 
 
 class Settings(BaseSettings):
@@ -52,6 +54,15 @@ class Settings(BaseSettings):
     ocr_dpi: int = 200
     ocr_max_pages: int = 30  # OCR is slow (~1-3 s/page); cap it per document
     top_k: int = 5
+    # dense = pgvector cosine; keyword = Postgres full-text (BM25 in the memory store);
+    # hybrid = both, fused with reciprocal rank fusion. Each can be overridden per request.
+    retrieval_mode: RetrievalMode = "dense"
+    candidate_k: int = 20  # candidates per retriever before fusion / reranking
+    rrf_k: int = 60  # reciprocal rank fusion constant
+    # none | lexical (local, deterministic) | llm (uses the configured chat model; costs a call)
+    reranker: RerankerName = "none"
+    # Rewrite the question into a search query with the chat model before the first search.
+    query_rewrite: bool = False
     max_agent_steps: int = 3  # tool-calling rounds the agent may take after the initial retrieval
     max_upload_mb: int = 20
 
